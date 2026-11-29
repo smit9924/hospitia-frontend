@@ -515,19 +515,42 @@ export class CreateBooking implements OnInit {
     };
   }
 
+  /** Localized capacity error built from the selected room and the guests in the form. */
+  private capacityExceededMessage(): string {
+    const room = this.selectedRoom();
+    if (!room) {
+      return $localize`There are more guests than the room fits. Remove guests or choose a larger room.`;
+    }
+    const capacity = room.roomType.capacity;
+    const extra = Math.max(this.guestCount() - capacity, 1);
+    return $localize`Room ${room.roomNumber}:roomNumber: fits ${capacity}:capacity: guest(s). Remove ${extra}:extra: guest(s) or choose a larger room.`;
+  }
+
   private handleSubmitError(error: HttpErrorResponse): void {
     const errorResponse = error.error as ApiErrorResponse<unknown> | null;
 
     switch (errorResponse?.errorCode) {
       case ErrorCodes.BOOKING_ROOM_UNAVAILABLE:
-        this.showErrorBanner(errorResponse.message);
+        this.showErrorBanner(
+          $localize`The selected room can't be booked for these dates. Choose another room.`,
+        );
         this.loadAvailableRooms();
         return;
       case ErrorCodes.BOOKING_GUEST_CAPACITY_EXCEEDED:
+        this.showErrorBanner(this.capacityExceededMessage());
+        return;
       case ErrorCodes.BOOKING_PRIMARY_GUEST_REQUIRED:
+        this.showErrorBanner($localize`Add the primary guest with a phone number and an ID proof.`);
+        return;
       case ErrorCodes.BOOKING_INVALID_DATES:
+        this.showErrorBanner(
+          $localize`These stay dates can't be saved. A stay is 1 to ${MAX_NIGHTS}:maxNights: nights, starts at most 2 years ahead, and a completed stay must have ended.`,
+        );
+        return;
       case ErrorCodes.BOOKING_NOT_EDITABLE:
-        this.showErrorBanner(errorResponse.message);
+        this.showErrorBanner(
+          $localize`This booking can't be changed this way in its current status. Reload it to see the latest details.`,
+        );
         return;
       case ErrorCodes.ORGANIZATION_NOT_FOUND:
       case ErrorCodes.BOOKING_ORGANIZATION_REQUIRED:

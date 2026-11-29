@@ -101,7 +101,7 @@ describe('RoomListing', () => {
             status: 409,
             error: {
               errorCode: ErrorCodes.ROOM_HAS_ACTIVE_BOOKINGS,
-              message: "Room B2-04 has active bookings and can't be deleted.",
+              message: 'Server message that must not be shown',
             },
           }),
       ),
@@ -112,5 +112,6 @@ describe('RoomListing', () => {
 
     const snackbar = (snackbarService.open.mock.lastCall?.[0] as GenericSnackbarConfig).data!;
     expect(snackbar.text).toBe("Room B2-04 has active bookings and can't be deleted.");
+    expect(snackbar.text).not.toContain('Server message');
   });
 });

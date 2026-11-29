@@ -140,21 +140,26 @@ export class RoomListing implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           const errorResponse = error.error as ApiErrorResponse<unknown> | null;
-          this.showSnackbar(this.deleteErrorMessage(errorResponse), GenericSnackbarType.ERROR);
+          this.showSnackbar(
+            this.deleteErrorMessage(errorResponse, room),
+            GenericSnackbarType.ERROR,
+          );
           // The row may already be gone or have changed elsewhere; keep the table consistent.
           this.loadRooms();
         },
       });
   }
 
-  /** Message shown when a room can't be deleted. */
-  private deleteErrorMessage(errorResponse: ApiErrorResponse<unknown> | null): string {
+  /** Localized message shown when a room can't be deleted. */
+  private deleteErrorMessage(
+    errorResponse: ApiErrorResponse<unknown> | null,
+    room: RoomListItem,
+  ): string {
     switch (errorResponse?.errorCode) {
       case ErrorCodes.ROOM_NOT_FOUND:
         return $localize`This room was already deleted.`;
       case ErrorCodes.ROOM_HAS_ACTIVE_BOOKINGS:
-        // The server names the room, e.g. "Room 201 has active bookings and can't be deleted."
-        return errorResponse.message;
+        return $localize`Room ${room.roomNumber} has active bookings and can't be deleted.`;
       default:
         return $localize`Failed to delete room. Please try again.`;
     }

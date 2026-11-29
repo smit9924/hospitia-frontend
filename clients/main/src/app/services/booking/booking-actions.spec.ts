@@ -59,7 +59,7 @@ describe('BookingActions', () => {
     expect(bookingService.checkIn).not.toHaveBeenCalled();
   });
 
-  it("shows the server's explanation and emits null when the action is refused", () => {
+  it('explains a refused action in its own words and emits null', () => {
     confirmWith(true);
     bookingService.checkIn.mockReturnValue(
       throwError(
@@ -68,14 +68,16 @@ describe('BookingActions', () => {
             status: 409,
             error: {
               errorCode: ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION,
-              message: 'Guests can check in from the check-in date.',
+              message: 'Server message that must not be shown',
             },
           }),
       ),
     );
 
     expect(results(actions.checkIn(target))).toEqual([null]);
-    expect(lastSnackbar().text).toBe('Guests can check in from the check-in date.');
+    expect(lastSnackbar().text).toBe(
+      "Booking BK-2026-000001 can't be checked in now. Only a confirmed booking can be checked in, from its check-in date.",
+    );
     expect(lastSnackbar().type).toBe(GenericSnackbarType.ERROR);
   });
 

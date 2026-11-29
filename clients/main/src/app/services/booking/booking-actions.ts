@@ -32,12 +32,6 @@ export interface BookingActionTarget {
  */
 export type BookingActionResult = BookingDetail | null;
 
-/** Errors whose server message explains the problem to the user as is. */
-const EXPLAINED_ERRORS = new Set<ErrorCodes>([
-  ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION,
-  ErrorCodes.BOOKING_NOT_FOUND,
-]);
-
 /**
  * Check-in, check-out and cancel flows shared by the booking listing and
  * details: confirm with the user, call the API, then report the outcome in
@@ -58,7 +52,11 @@ export class BookingActions {
       $localize`Check in the guests of booking ${booking.reference}?`,
     ).pipe(
       switchMap(() => this.bookingService.checkIn(booking.guid)),
-      this.reportOutcome($localize`Guests checked in for ${booking.reference}.`),
+      this.reportOutcome(
+        booking,
+        $localize`Guests checked in for ${booking.reference}.`,
+        $localize`Booking ${booking.reference} can't be checked in now. Only a confirmed booking can be checked in, from its check-in date.`,
+      ),
     );
   }
 
@@ -71,7 +69,11 @@ export class BookingActions {
         : $localize`Check out the guests of booking ${booking.reference}?`,
     ).pipe(
       switchMap(() => this.bookingService.checkOut(booking.guid)),
-      this.reportOutcome($localize`Booking ${booking.reference} checked out.`),
+      this.reportOutcome(
+        booking,
+        $localize`Booking ${booking.reference} checked out.`,
+        $localize`Booking ${booking.reference} can't be checked out now. Only a checked-in booking can be checked out, from the day after check-in.`,
+      ),
     );
   }
 
@@ -90,7 +92,11 @@ export class BookingActions {
       .pipe(
         filter((result): result is BookingCancelDialogResult => !!result),
         switchMap(({ reason }) => this.bookingService.cancel({ guid: booking.guid, reason })),
-        this.reportOutcome($localize`Booking ${booking.reference} cancelled.`),
+        this.reportOutcome(
+          booking,
+          $localize`Booking ${booking.reference} cancelled.`,
+          $localize`Booking ${booking.reference} can't be cancelled. Only a confirmed booking can be cancelled.`,
+        ),
       );
   }
 
@@ -101,8 +107,15 @@ export class BookingActions {
       .pipe(filter((confirmed): confirmed is true => confirmed === true));
   }
 
-  /** Shows the success or error snackbar and maps failures to `null`. */
-  private reportOutcome(successMessage: string) {
+  /**
+   * Shows the success or error snackbar and maps failures to `null`.
+   * Error text is always localized here; the server's message is never shown.
+   */
+  private reportOutcome(
+    booking: BookingActionTarget,
+    successMessage: string,
+    notAllowedMessage: string,
+  ) {
     return (source: Observable<BookingDetail>): Observable<BookingActionResult> =>
       source.pipe(
         tap(() => this.showSnackbar(successMessage, GenericSnackbarType.SUCCESS)),
@@ -110,14 +123,28 @@ export class BookingActions {
         catchError((error: HttpErrorResponse) => {
           const response = error.error as ApiErrorResponse<unknown> | null;
           this.showSnackbar(
-            response && EXPLAINED_ERRORS.has(response.errorCode)
-              ? response.message
-              : $localize`The booking could not be updated. Please try again.`,
+            this.errorMessage(response, booking, notAllowedMessage),
             GenericSnackbarType.ERROR,
           );
           return of(null);
         }),
       );
+  }
+
+  /** Localized message for a failed lifecycle action. */
+  private errorMessage(
+    response: ApiErrorResponse<unknown> | null,
+    booking: BookingActionTarget,
+    notAllowedMessage: string,
+  ): string {
+    switch (response?.errorCode) {
+      case ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION:
+        return notAllowedMessage;
+      case ErrorCodes.BOOKING_NOT_FOUND:
+        return $localize`Booking ${booking.reference} no longer exists.`;
+      default:
+        return $localize`The booking could not be updated. Please try again.`;
+    }
   }
 
   private showSnackbar(text: string, type: GenericSnackbarType): void {

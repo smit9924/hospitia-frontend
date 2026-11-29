@@ -204,7 +204,7 @@ describe('CreateBooking', () => {
     });
   });
 
-  it("shows the server's reason when the room was taken meanwhile", async () => {
+  it('explains in its own words when the room was taken meanwhile', async () => {
     bookingService.create.mockReturnValue(
       throwError(
         () =>
@@ -212,7 +212,7 @@ describe('CreateBooking', () => {
             status: 409,
             error: {
               errorCode: ErrorCodes.BOOKING_ROOM_UNAVAILABLE,
-              message: 'Room 201 is already booked for part of these dates.',
+              message: 'Server message that must not be shown',
             },
           }),
       ),
@@ -225,9 +225,9 @@ describe('CreateBooking', () => {
     component['onSubmit']();
     await fixture.whenStable();
 
-    expect(element.querySelector('app-banner')?.textContent).toContain(
-      'Room 201 is already booked for part of these dates.',
-    );
+    const banner = element.querySelector('app-banner')?.textContent;
+    expect(banner).toContain("The selected room can't be booked for these dates.");
+    expect(banner).not.toContain('Server message');
   });
 
   it('keeps the room and check-in date of a checked-in booking', async () => {
