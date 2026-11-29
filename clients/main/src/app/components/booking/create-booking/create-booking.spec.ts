@@ -211,7 +211,7 @@ describe('CreateBooking', () => {
           new HttpErrorResponse({
             status: 409,
             error: {
-              errorCode: ErrorCodes.BOOKING_ROOM_UNAVAILABLE,
+              errorCode: ErrorCodes.BOOKING_ROOM_ALREADY_BOOKED,
               message: 'Server message that must not be shown',
             },
           }),
@@ -226,7 +226,9 @@ describe('CreateBooking', () => {
     await fixture.whenStable();
 
     const banner = element.querySelector('app-banner')?.textContent;
-    expect(banner).toContain("The selected room can't be booked for these dates.");
+    expect(banner).toContain(
+      'Room 201 is already booked for part of these dates. Choose another room.',
+    );
     expect(banner).not.toContain('Server message');
   });
 

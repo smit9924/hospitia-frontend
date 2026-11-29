@@ -515,6 +515,27 @@ export class CreateBooking implements OnInit {
     };
   }
 
+  /** Localized reason the selected room can't be booked, naming the room when it is known. */
+  private roomUnavailableMessage(errorCode: ErrorCodes): string {
+    const roomNumber = this.selectedRoom()?.roomNumber;
+    switch (errorCode) {
+      case ErrorCodes.BOOKING_ROOM_UNDER_MAINTENANCE:
+        return roomNumber
+          ? $localize`Room ${roomNumber}:roomNumber: is under maintenance and can't be booked. Choose another room.`
+          : $localize`The selected room is under maintenance and can't be booked. Choose another room.`;
+      case ErrorCodes.BOOKING_ROOM_OUT_OF_SERVICE:
+        return roomNumber
+          ? $localize`Room ${roomNumber}:roomNumber: is out of service and can't be booked. Choose another room.`
+          : $localize`The selected room is out of service and can't be booked. Choose another room.`;
+      case ErrorCodes.BOOKING_ROOM_ALREADY_BOOKED:
+        return roomNumber
+          ? $localize`Room ${roomNumber}:roomNumber: is already booked for part of these dates. Choose another room.`
+          : $localize`The selected room is already booked for part of these dates. Choose another room.`;
+      default:
+        return $localize`The selected room can't be booked. Choose another room.`;
+    }
+  }
+
   /** Localized capacity error built from the selected room and the guests in the form. */
   private capacityExceededMessage(): string {
     const room = this.selectedRoom();
@@ -531,25 +552,41 @@ export class CreateBooking implements OnInit {
 
     switch (errorResponse?.errorCode) {
       case ErrorCodes.BOOKING_ROOM_UNAVAILABLE:
-        this.showErrorBanner(
-          $localize`The selected room can't be booked for these dates. Choose another room.`,
-        );
+      case ErrorCodes.BOOKING_ROOM_UNDER_MAINTENANCE:
+      case ErrorCodes.BOOKING_ROOM_OUT_OF_SERVICE:
+      case ErrorCodes.BOOKING_ROOM_ALREADY_BOOKED:
+        this.showErrorBanner(this.roomUnavailableMessage(errorResponse.errorCode));
         this.loadAvailableRooms();
         return;
       case ErrorCodes.BOOKING_GUEST_CAPACITY_EXCEEDED:
         this.showErrorBanner(this.capacityExceededMessage());
         return;
       case ErrorCodes.BOOKING_PRIMARY_GUEST_REQUIRED:
-        this.showErrorBanner($localize`Add the primary guest with a phone number and an ID proof.`);
+        this.showErrorBanner($localize`Add the primary guest.`);
+        return;
+      case ErrorCodes.BOOKING_PRIMARY_GUEST_DETAILS_MISSING:
+        this.showErrorBanner($localize`The primary guest needs a phone number and an ID proof.`);
         return;
       case ErrorCodes.BOOKING_INVALID_DATES:
+        this.showErrorBanner($localize`Check-out must be after check-in.`);
+        return;
+      case ErrorCodes.BOOKING_STAY_TOO_LONG:
+        this.showErrorBanner($localize`A booking can be at most ${MAX_NIGHTS}:maxNights: nights.`);
+        return;
+      case ErrorCodes.BOOKING_CHECK_IN_TOO_FAR_AHEAD:
+        this.showErrorBanner($localize`Check-in can be at most 2 years ahead.`);
+        return;
+      case ErrorCodes.BOOKING_COMPLETED_STAY_NOT_ENDED:
         this.showErrorBanner(
-          $localize`These stay dates can't be saved. A stay is 1 to ${MAX_NIGHTS}:maxNights: nights, starts at most 2 years ahead, and a completed stay must have ended.`,
+          $localize`Only a stay whose check-out date has passed can be recorded as completed.`,
         );
         return;
       case ErrorCodes.BOOKING_NOT_EDITABLE:
+        this.showErrorBanner($localize`A checked-out or cancelled booking can't be changed.`);
+        return;
+      case ErrorCodes.BOOKING_CHECKED_IN_STAY_LOCKED:
         this.showErrorBanner(
-          $localize`This booking can't be changed this way in its current status. Reload it to see the latest details.`,
+          $localize`The room and check-in date of a checked-in booking can't be changed.`,
         );
         return;
       case ErrorCodes.ORGANIZATION_NOT_FOUND:

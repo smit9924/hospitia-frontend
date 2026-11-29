@@ -59,26 +59,39 @@ describe('BookingActions', () => {
     expect(bookingService.checkIn).not.toHaveBeenCalled();
   });
 
+  const refusal = (errorCode: ErrorCodes) =>
+    throwError(
+      () =>
+        new HttpErrorResponse({
+          status: 409,
+          error: { errorCode, message: 'Server message that must not be shown' },
+        }),
+    );
+
   it('explains a refused action in its own words and emits null', () => {
     confirmWith(true);
-    bookingService.checkIn.mockReturnValue(
-      throwError(
-        () =>
-          new HttpErrorResponse({
-            status: 409,
-            error: {
-              errorCode: ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION,
-              message: 'Server message that must not be shown',
-            },
-          }),
-      ),
-    );
+    bookingService.checkIn.mockReturnValue(refusal(ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION));
 
     expect(results(actions.checkIn(target))).toEqual([null]);
     expect(lastSnackbar().text).toBe(
-      "Booking BK-2026-000001 can't be checked in now. Only a confirmed booking can be checked in, from its check-in date.",
+      "Booking BK-2026-000001 can't be checked in. Only a confirmed booking can be checked in.",
     );
     expect(lastSnackbar().type).toBe(GenericSnackbarType.ERROR);
+  });
+
+  it('tells apart an early check-in from an early check-out', () => {
+    confirmWith(true);
+    bookingService.checkIn.mockReturnValue(refusal(ErrorCodes.BOOKING_CHECK_IN_TOO_EARLY));
+    results(actions.checkIn(target));
+    expect(lastSnackbar().text).toBe(
+      'Guests of booking BK-2026-000001 can check in from the check-in date.',
+    );
+
+    bookingService.checkOut.mockReturnValue(refusal(ErrorCodes.BOOKING_CHECK_OUT_TOO_EARLY));
+    results(actions.checkOut(target));
+    expect(lastSnackbar().text).toBe(
+      'Guests of booking BK-2026-000001 can check out from the day after check-in.',
+    );
   });
 
   it('warns that an early check-out moves the date to today', () => {

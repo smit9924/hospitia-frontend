@@ -146,8 +146,21 @@ export class OrganizationListingOwner implements OnInit {
               $localize`This organization was already deleted.`,
               GenericSnackbarType.ERROR,
             );
+          } else if (errorRes?.errorCode === ErrorCodes.ORGANIZATION_HAS_ACTIVE_ROOMS) {
+            this.showSnackbar(
+              $localize`"${organization.name}" still has active rooms. Delete its rooms first.`,
+              GenericSnackbarType.ERROR,
+            );
+          } else if (errorRes?.errorCode === ErrorCodes.ORGANIZATION_HAS_ACTIVE_ROOM_TYPES) {
+            this.showSnackbar(
+              $localize`"${organization.name}" still has active room types. Delete its room types first.`,
+              GenericSnackbarType.ERROR,
+            );
           } else if (errorRes?.errorCode === ErrorCodes.ORGANIZATION_HAS_ACTIVE_DEPENDENCIES) {
-            this.showSnackbar(errorRes.message, GenericSnackbarType.ERROR);
+            this.showSnackbar(
+              $localize`"${organization.name}" still has active records and can't be deleted.`,
+              GenericSnackbarType.ERROR,
+            );
           } else {
             this.showSnackbar(
               $localize`Failed to delete organization. Please try again.`,

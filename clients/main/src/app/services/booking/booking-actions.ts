@@ -55,7 +55,7 @@ export class BookingActions {
       this.reportOutcome(
         booking,
         $localize`Guests checked in for ${booking.reference}.`,
-        $localize`Booking ${booking.reference} can't be checked in now. Only a confirmed booking can be checked in, from its check-in date.`,
+        $localize`Booking ${booking.reference} can't be checked in. Only a confirmed booking can be checked in.`,
       ),
     );
   }
@@ -72,7 +72,7 @@ export class BookingActions {
       this.reportOutcome(
         booking,
         $localize`Booking ${booking.reference} checked out.`,
-        $localize`Booking ${booking.reference} can't be checked out now. Only a checked-in booking can be checked out, from the day after check-in.`,
+        $localize`Booking ${booking.reference} can't be checked out. Only a checked-in booking can be checked out.`,
       ),
     );
   }
@@ -114,7 +114,7 @@ export class BookingActions {
   private reportOutcome(
     booking: BookingActionTarget,
     successMessage: string,
-    notAllowedMessage: string,
+    wrongStatusMessage: string,
   ) {
     return (source: Observable<BookingDetail>): Observable<BookingActionResult> =>
       source.pipe(
@@ -123,7 +123,7 @@ export class BookingActions {
         catchError((error: HttpErrorResponse) => {
           const response = error.error as ApiErrorResponse<unknown> | null;
           this.showSnackbar(
-            this.errorMessage(response, booking, notAllowedMessage),
+            this.errorMessage(response, booking, wrongStatusMessage),
             GenericSnackbarType.ERROR,
           );
           return of(null);
@@ -135,11 +135,15 @@ export class BookingActions {
   private errorMessage(
     response: ApiErrorResponse<unknown> | null,
     booking: BookingActionTarget,
-    notAllowedMessage: string,
+    wrongStatusMessage: string,
   ): string {
     switch (response?.errorCode) {
       case ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION:
-        return notAllowedMessage;
+        return wrongStatusMessage;
+      case ErrorCodes.BOOKING_CHECK_IN_TOO_EARLY:
+        return $localize`Guests of booking ${booking.reference} can check in from the check-in date.`;
+      case ErrorCodes.BOOKING_CHECK_OUT_TOO_EARLY:
+        return $localize`Guests of booking ${booking.reference} can check out from the day after check-in.`;
       case ErrorCodes.BOOKING_NOT_FOUND:
         return $localize`Booking ${booking.reference} no longer exists.`;
       default:
