@@ -9,7 +9,7 @@
         required.</span
       >
     } @else {
-      <span i18n>Name, gender and date of birth are required.</span>
+      <span i18n>Name, gender, date of birth and address are required.</span>
     }
   </p>
 
@@ -174,15 +174,48 @@
       </mat-form-field>
     </div>
 
+    @if (!isPrimary) {
+      <div class="d-flex flex-column gap-4">
+        @if (canLinkAddress) {
+          <!-- CHECKBOX: Address same as primary guest -->
+          <mat-checkbox formControlName="addressSameAsPrimary" i18n
+            >Address same as primary guest</mat-checkbox
+          >
+        } @else {
+          <!-- CHECKBOX: Address same as primary guest (no primary guest yet) -->
+          <mat-checkbox
+            formControlName="addressSameAsPrimary"
+            aria-describedby="address-link-hint"
+            i18n
+            >Address same as primary guest</mat-checkbox
+          >
+          <!-- TEXT: Why the address can't be linked -->
+          <span id="address-link-hint" class="body-small text-secondary" i18n
+            >Add the primary guest first</span
+          >
+        }
+      </div>
+    }
+
     <!-- TEXT FIELD: Address -->
     <mat-form-field subscriptSizing="dynamic" class="w-100">
-      <mat-label i18n>Address (optional)</mat-label>
+      <mat-label i18n>Address</mat-label>
       <textarea
         matInput
         formControlName="address"
         rows="2"
+        [readonly]="isAddressLinked()"
         [maxlength]="addressMaxLength"
       ></textarea>
+      @if (isAddressLinked()) {
+        <mat-hint i18n>Uses the primary guest's address</mat-hint>
+      }
+      @if (
+        guestForm.controls.address.hasError('required') ||
+        guestForm.controls.address.hasError('pattern')
+      ) {
+        <mat-error i18n>Enter the address</mat-error>
+      }
     </mat-form-field>
 
     <!-- TEXT FIELD: Nationality -->

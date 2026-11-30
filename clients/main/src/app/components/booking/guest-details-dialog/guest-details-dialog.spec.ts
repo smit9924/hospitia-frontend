@@ -15,7 +15,8 @@ const existingGuest: BookingGuestInput = {
   email: null,
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '123412341234',
-  address: null,
+  address: '12 MG Road, Pune',
+  addressSameAsPrimary: false,
   nationality: 'Indian',
 };
 
@@ -46,7 +47,11 @@ describe('GuestDetailsDialog', () => {
       lastName: 'Rao',
       gender: Gender.MALE,
       dateOfBirth: new Date(1988, 0, 9),
+      address: ' 12 MG Road, Pune ',
     });
+  const checkbox = () =>
+    element.querySelector<HTMLInputElement>('mat-checkbox input[type="checkbox"]');
+  const addressField = () => element.querySelector<HTMLTextAreaElement>('textarea')!;
 
   beforeEach(() => vi.clearAllMocks());
 
@@ -77,7 +82,8 @@ describe('GuestDetailsDialog', () => {
       email: null,
       idProofType: null,
       idProofNumber: null,
-      address: null,
+      address: '12 MG Road, Pune',
+      addressSameAsPrimary: false,
       nationality: null,
     });
   });
@@ -111,5 +117,78 @@ describe('GuestDetailsDialog', () => {
 
     expect(dialogRef.close).toHaveBeenCalledWith({ ...existingGuest, lastName: 'Rao-Kumar' });
     expect(element.textContent).toContain('Save');
+  });
+
+  it('requires an address', async () => {
+    await render({ isPrimary: true });
+    fillRequired();
+    form().controls.address.setValue('   ');
+
+    submit();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(form().controls.address.hasError('pattern')).toBe(true);
+  });
+
+  it('offers no "same as primary" option to the primary guest', async () => {
+    await render({ isPrimary: true });
+
+    expect(checkbox()).toBeNull();
+    expect(addressField().readOnly).toBe(false);
+  });
+
+  it("links a new secondary guest to the primary guest's address by default", async () => {
+    await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
+    fillRequired();
+    form().controls.address.setValue('12 MG Road, Pune');
+
+    expect(checkbox()?.checked).toBe(true);
+    expect(addressField().readOnly).toBe(true);
+    expect(element.textContent).toContain("Uses the primary guest's address");
+
+    submit();
+
+    expect(dialogRef.close).toHaveBeenCalledWith(
+      expect.objectContaining({ address: '12 MG Road, Pune', addressSameAsPrimary: true }),
+    );
+  });
+
+  it('disables the option until the primary guest is added', async () => {
+    await render({ isPrimary: false, primaryAddress: null });
+
+    expect(checkbox()?.disabled).toBe(true);
+    expect(checkbox()?.checked).toBe(false);
+    expect(element.querySelector('#address-link-hint')?.textContent).toContain(
+      'Add the primary guest first',
+    );
+    expect(addressField().readOnly).toBe(false);
+  });
+
+  it('clears and requires the address when unticked, then keeps the typed one', async () => {
+    await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
+    fillRequired();
+    form().controls.addressSameAsPrimary.setValue(false);
+
+    expect(form().controls.address.value).toBe('');
+    submit();
+    expect(dialogRef.close).not.toHaveBeenCalled();
+
+    form().controls.address.setValue('5 Lake View, Nashik');
+    submit();
+
+    expect(dialogRef.close).toHaveBeenCalledWith(
+      expect.objectContaining({ address: '5 Lake View, Nashik', addressSameAsPrimary: false }),
+    );
+  });
+
+  it("shows a linked guest with the primary guest's current address", async () => {
+    await render({
+      guest: { ...existingGuest, address: 'old text', addressSameAsPrimary: true },
+      isPrimary: false,
+      primaryAddress: '9 New Street, Mumbai',
+    });
+
+    expect(checkbox()?.checked).toBe(true);
+    expect(form().controls.address.value).toBe('9 New Street, Mumbai');
   });
 });

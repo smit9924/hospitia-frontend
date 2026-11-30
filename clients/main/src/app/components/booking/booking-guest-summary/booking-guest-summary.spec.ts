@@ -14,6 +14,7 @@ const guest: BookingGuestInput = {
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '••••••••1234',
   address: 'Pune',
+  addressSameAsPrimary: false,
   nationality: 'Indian',
 };
 
@@ -44,5 +45,16 @@ describe('BookingGuestSummary', () => {
     const element = await render(true);
 
     expect(element.querySelector('.status-chip')?.textContent).toContain('Primary');
+  });
+
+  it("notes a linked guest's address", async () => {
+    await TestBed.configureTestingModule({ imports: [BookingGuestSummary] }).compileComponents();
+    const fixture = TestBed.createComponent(BookingGuestSummary);
+    fixture.componentRef.setInput('guest', { ...guest, addressSameAsPrimary: true });
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Indian · Pune · Same as primary guest',
+    );
   });
 });

@@ -36,9 +36,15 @@ export class BookingGuestSummary {
       ? `${getIdProofTypeLabel(idProofType)} ${idProofNumber}`
       : null;
   });
-  protected readonly origin = computed(() =>
-    [this.guest().nationality, this.guest().address]
+  /** Nationality and address, noting when the address is the primary guest's. */
+  protected readonly origin = computed(() => {
+    const guest = this.guest();
+    return [
+      guest.nationality,
+      guest.address,
+      guest.addressSameAsPrimary ? $localize`Same as primary guest` : null,
+    ]
       .filter((part): part is string => !!part)
-      .join(' · '),
-  );
+      .join(' · ');
+  });
 }

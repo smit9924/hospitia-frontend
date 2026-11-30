@@ -52,27 +52,41 @@ export class BookingGuestsSection {
     return capacity === null ? 0 : Math.max(this.guestCount() - capacity, 0);
   });
   protected readonly canAddSecondary = computed(() => this.capacity() !== null && !this.isFull());
+  /** Offered to secondary guests as "Address same as primary guest". */
+  private readonly primaryAddress = computed(() => this.primaryGuest()?.address ?? null);
 
   protected addOrEditPrimary(): void {
-    this.openGuestDialog({ guest: this.primaryGuest() ?? undefined, isPrimary: true }, (guest) =>
-      this.primaryGuest.set(guest),
-    );
+    this.openGuestDialog({ guest: this.primaryGuest() ?? undefined, isPrimary: true }, (guest) => {
+      this.primaryGuest.set(guest);
+      // Guests linked to the primary guest's address follow it right away.
+      this.secondaryGuests.update((guests) =>
+        guests.map((item) =>
+          item.addressSameAsPrimary ? { ...item, address: guest.address } : item,
+        ),
+      );
+    });
   }
 
   protected addSecondary(): void {
     if (!this.canAddSecondary()) {
       return;
     }
-    this.openGuestDialog({ isPrimary: false }, (guest) =>
+    this.openGuestDialog({ isPrimary: false, primaryAddress: this.primaryAddress() }, (guest) =>
       this.secondaryGuests.update((guests) => [...guests, guest]),
     );
   }
 
   protected editSecondary(index: number): void {
-    this.openGuestDialog({ guest: this.secondaryGuests()[index], isPrimary: false }, (guest) =>
-      this.secondaryGuests.update((guests) =>
-        guests.map((item, i) => (i === index ? guest : item)),
-      ),
+    this.openGuestDialog(
+      {
+        guest: this.secondaryGuests()[index],
+        isPrimary: false,
+        primaryAddress: this.primaryAddress(),
+      },
+      (guest) =>
+        this.secondaryGuests.update((guests) =>
+          guests.map((item, i) => (i === index ? guest : item)),
+        ),
     );
   }
 

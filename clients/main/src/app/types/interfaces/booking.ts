@@ -39,7 +39,10 @@ export interface BookingGuestInput {
   email: string | null;
   idProofType: IdProofType | null;
   idProofNumber: string | null;
-  address: string | null;
+  /** Required for every guest; for a linked guest, a copy of the primary guest's address. */
+  address: string;
+  /** A secondary guest that uses the primary guest's address; kept in sync by the backend. */
+  addressSameAsPrimary: boolean;
   nationality: string | null;
 }
 

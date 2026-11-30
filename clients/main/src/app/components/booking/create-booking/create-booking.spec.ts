@@ -31,7 +31,8 @@ const primary: BookingGuestInput = {
   email: null,
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '123412341234',
-  address: null,
+  address: '12 MG Road, Pune',
+  addressSameAsPrimary: false,
   nationality: null,
 };
 const checkIn = addDaysToIsoDate(todayIsoDate(), 5);

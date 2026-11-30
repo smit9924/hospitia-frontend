@@ -15,7 +15,8 @@ const guest = (firstName: string, primary = false): BookingGuestInput => ({
   email: null,
   idProofType: primary ? IdProofType.AADHAAR : null,
   idProofNumber: primary ? '123412341234' : null,
-  address: null,
+  address: '12 MG Road, Pune',
+  addressSameAsPrimary: false,
   nationality: null,
 });
 
@@ -106,5 +107,34 @@ describe('BookingGuestsSection', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
       'Add the primary guest.',
     );
+  });
+
+  it("offers the primary guest's address to a new secondary guest", async () => {
+    matDialog.open.mockReturnValue({ afterClosed: () => of(null) });
+    await render(3, guest('Asha', true), []);
+
+    button('Add guest').click();
+
+    expect(matDialog.open.mock.lastCall?.[1].data).toEqual({
+      isPrimary: false,
+      primaryAddress: '12 MG Road, Pune',
+    });
+  });
+
+  it("updates linked guests when the primary guest's address changes", async () => {
+    const linked = { ...guest('Ravi'), addressSameAsPrimary: true };
+    const own = { ...guest('Meera'), address: '5 Lake View, Nashik' };
+    matDialog.open.mockReturnValue({
+      afterClosed: () => of({ ...guest('Asha', true), address: '9 New Street, Mumbai' }),
+    });
+    await render(3, guest('Asha', true), [linked, own]);
+
+    fixture.componentInstance['addOrEditPrimary']();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.secondaryGuests().map((item) => item.address)).toEqual([
+      '9 New Street, Mumbai',
+      '5 Lake View, Nashik',
+    ]);
   });
 });
