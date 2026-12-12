@@ -14,7 +14,6 @@
 .room-status-dialog-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
 }
 
 .room-status-dialog-notes {
@@ -24,21 +23,14 @@
 .room-status-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
 }
 
 .room-status-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
   padding: 12px 8px;
   border: 1px solid color-mix(in srgb, var(--room-status-accent) 35%, transparent);
-  border-radius: 12px;
   background: var(--room-status-pattern), var(--app-color-card);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-large);
-  text-align: center;
   cursor: pointer;
 
   mat-icon {
@@ -72,7 +64,6 @@
 // The booking holding the room today.
 .room-status-dialog-booking {
   padding: 12px 16px;
-  border-radius: 12px;
   background-color: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 }
@@ -84,9 +75,6 @@
 
 // Shown before changing the status of a room with a guest booking today.
 .room-status-dialog-warning {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   color: var(--mat-sys-on-surface-variant);
 
   mat-icon {

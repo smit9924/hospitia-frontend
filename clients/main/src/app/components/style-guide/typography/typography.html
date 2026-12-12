@@ -6,7 +6,7 @@
   </mat-card-header>
 
   <!-- Guide content -->
-  <mat-card-content class="typography-data-card-content">
+  <mat-card-content class="typography-data-card-content d-flex flex-column gap-24">
     <!-- ================================= -->
     <!-- Typography Section: Headings Text -->
     <!-- ================================= -->
@@ -17,14 +17,14 @@
 
       <!-- Section content -->
       <mat-card-content>
-        <div class="typography-data-card-wrapper">
+        <div class="typography-data-card-wrapper d-flex flex-column gap-8">
           @for (headingData of headingFontSizeData; track headingData.id) {
             <!-- Individual heading style preview card -->
             <mat-card class="typography-data-card" appearance="outlined">
               <!-- Heading metadata -->
               <mat-card-header>
                 <mat-card-title>{{ headingData.title }}</mat-card-title>
-                <mat-card-subtitle class="typography-data-card-subtitle">
+                <mat-card-subtitle class="typography-data-card-subtitle d-flex gap-8">
                   <span>Class: {{ headingData.class }}</span>
                   <mat-divider vertical />
                   <span>Font size: {{ headingData.fontSizeRem }}</span>
@@ -56,14 +56,14 @@
 
       <!-- Section content -->
       <mat-card-content class="mb-24">
-        <div class="typography-data-card-wrapper">
+        <div class="typography-data-card-wrapper d-flex flex-column gap-8">
           @for (bodyFontData of bodyFontSizeData; track bodyFontData.id) {
             <!-- Individual body text style preview card -->
             <mat-card class="typography-data-card" appearance="outlined">
               <!-- Body text metadata -->
               <mat-card-header>
                 <mat-card-title>{{ bodyFontData.title }}</mat-card-title>
-                <mat-card-subtitle class="typography-data-card-subtitle">
+                <mat-card-subtitle class="typography-data-card-subtitle d-flex gap-8">
                   <span>Class: {{ bodyFontData.class }}</span>
                   <mat-divider vertical />
                   <span>Font size: {{ bodyFontData.fontSizeRem }}</span>

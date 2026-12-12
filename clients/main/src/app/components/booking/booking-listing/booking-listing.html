@@ -22,7 +22,11 @@
         (searchChanged)="onSearch($event)"
       />
 
-      <form class="booking-filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+      <form
+        class="booking-filters d-flex wrap align-center gap-16"
+        [formGroup]="filters"
+        (ngSubmit)="applyFilters()"
+      >
         <!-- SELECT: Status filter -->
         <mat-form-field subscriptSizing="dynamic" class="booking-filter-field">
           <mat-label i18n>Status</mat-label>

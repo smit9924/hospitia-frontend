@@ -1,12 +1,7 @@
 // One guest of a booking as a compact card.
 .booking-guest-card {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
   padding: 12px 16px;
   border: 1px solid var(--app-color-border-subtle);
-  border-radius: 12px;
   background-color: var(--app-color-card-raised);
 }
 
@@ -17,9 +12,7 @@
 }
 
 .booking-guest-card-actions {
-  display: flex;
   flex: none;
-  gap: 4px;
 
   &:empty {
     display: none;

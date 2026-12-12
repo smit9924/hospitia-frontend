@@ -6,14 +6,10 @@
 .booking-today-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
 }
 
 // A count tile that opens the matching bookings.
 .booking-today-tile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   padding: 16px 18px;
   color: inherit;
   text-decoration: none;
@@ -35,7 +31,6 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
   background-color: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 

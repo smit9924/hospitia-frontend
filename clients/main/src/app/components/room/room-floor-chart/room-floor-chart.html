@@ -1,9 +1,12 @@
 <!-- Section: Rooms by floor -->
-<section class="room-floor-chart surface-card" aria-labelledby="room-floor-chart-title">
+<section
+  class="room-floor-chart surface-card d-flex flex-column gap-24"
+  aria-labelledby="room-floor-chart-title"
+>
   <!-- Section: Chart header -->
-  <header class="room-floor-chart-header">
+  <header class="room-floor-chart-header d-flex wrap align-flex-start justify-space-between gap-16">
     <div class="d-flex flex-column gap-4">
-      <h2 id="room-floor-chart-title" class="room-floor-chart-title" i18n>Rooms by floor</h2>
+      <h2 id="room-floor-chart-title" class="room-floor-chart-title m-0" i18n>Rooms by floor</h2>
       <p class="body-medium text-secondary m-0" i18n>
         Live status of every room. Select a room to change its status.
       </p>
@@ -26,7 +29,7 @@
   @if (isLoading()) {
     <!-- STATE: Loading -->
     <div
-      class="d-flex flex-column gap-12 py-8"
+      class="d-flex flex-column gap-8 py-8"
       role="status"
       aria-label="Loading rooms"
       i18n-aria-label
@@ -54,11 +57,14 @@
     </div>
   } @else {
     <!-- Section: Status summary -->
-    <div class="room-status-summary">
-      <ul class="status-count-grid list-style-none p-0 m-0">
+    <div class="room-status-summary d-flex flex-column gap-16">
+      <ul class="status-count-grid list-style-none p-0 m-0 gap-16">
         @for (count of summaryTiles(); track count.label) {
-          <li class="status-count-tile" [class]="count.statusClass">
-            <span class="status-count-icon" aria-hidden="true">
+          <li
+            class="status-count-tile position-relative d-flex align-center gap-16"
+            [class]="count.statusClass"
+          >
+            <span class="status-count-icon rounded-12" aria-hidden="true">
               <mat-icon [svgIcon]="count.icon" />
             </span>
             <span class="d-flex flex-column">
@@ -73,7 +79,7 @@
       </ul>
 
       <!-- CHART: Status distribution (decorative; counts above carry the values) -->
-      <div class="room-status-distribution" aria-hidden="true">
+      <div class="room-status-distribution d-flex overflow-hidden" aria-hidden="true">
         @for (count of statusCounts().slice(1); track count.label) {
           @if (count.count > 0) {
             <span
@@ -93,17 +99,22 @@
       </p>
     } @else {
       <!-- CHART: Building (one row per floor, top floor first) -->
-      <div class="room-building">
+      <div class="room-building d-flex flex-column rounded-16 overflow-hidden">
         @for (row of floorRows(); track row.floor) {
           @if (row.startsBelowGround) {
             <!-- DIVIDER: Ground level -->
-            <div class="room-ground-line" role="separator">
-              <span class="room-ground-line-label body-small" i18n>Ground level</span>
+            <div
+              class="room-ground-line position-relative d-flex align-center justify-center"
+              role="separator"
+            >
+              <span class="room-ground-line-label position-relative body-small" i18n
+                >Ground level</span
+              >
             </div>
           }
           <div class="room-floor-row" [class.room-floor-row--basement]="row.floor < 0">
             <!-- TEXT: Floor label -->
-            <div class="room-floor-rail">
+            <div class="room-floor-rail d-flex">
               <span class="room-floor-label">{{ row.label }}</span>
               <span class="body-small text-secondary" i18n
                 >{{ row.availableCount }}/{{ row.rooms.length }} available</span
@@ -112,7 +123,7 @@
 
             <!-- LIST: Rooms on this floor -->
             <ul
-              class="room-tile-list list-style-none m-0"
+              class="room-tile-list list-style-none m-0 gap-8"
               [attr.aria-label]="floorRowAriaLabel(row)"
             >
               @for (room of row.rooms; track room.guid) {
@@ -120,7 +131,7 @@
                   <!-- BUTTON: Room tile -->
                   <button
                     type="button"
-                    class="room-tile"
+                    class="room-tile position-relative w-100 text-left overflow-hidden"
                     [class]="statusOption(room.status).statusClass"
                     [attr.aria-label]="tileLabel(room)"
                     [attr.aria-busy]="isSaving(room)"
@@ -152,16 +163,24 @@
     }
 
     <!-- Section: Legend -->
-    <ul class="room-status-legend list-style-none p-0 m-0" aria-label="Legend" i18n-aria-label>
+    <ul
+      class="room-status-legend list-style-none p-0 m-0 d-flex wrap"
+      aria-label="Legend"
+      i18n-aria-label
+    >
       @for (option of statusOptions; track option.value) {
-        <li class="room-status-legend-item">
-          <span class="room-status-legend-swatch" aria-hidden="true" [class]="option.statusClass">
+        <li class="room-status-legend-item d-flex align-center gap-8">
+          <span
+            class="room-status-legend-swatch rounded-8"
+            aria-hidden="true"
+            [class]="option.statusClass"
+          >
             <mat-icon [svgIcon]="option.icon" />
           </span>
           <span class="body-small">{{ option.label }}</span>
         </li>
       }
-      <li class="room-status-legend-item">
+      <li class="room-status-legend-item d-flex align-center gap-8">
         <span class="room-tile-occupancy" aria-hidden="true">
           <mat-icon svgIcon="bed" />
         </span>

@@ -1,7 +1,6 @@
 .account-setup-loader {
   max-width: 320px;
   margin: 0 16px;
-  border-radius: 16px;
   color: var(--mat-sys-on-surface);
   background-color: var(--mat-sys-surface);
   border: 1px solid var(--mat-sys-outline-variant);
@@ -9,9 +8,5 @@
 
   p {
     margin: 0;
-  }
-
-  .text-secondary {
-    color: var(--mat-sys-on-surface-variant);
   }
 }

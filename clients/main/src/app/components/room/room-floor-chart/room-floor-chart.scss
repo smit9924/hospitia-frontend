@@ -19,22 +19,10 @@
 }
 
 .room-floor-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   padding: 20px;
 }
 
-.room-floor-chart-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 16px;
-}
-
 .room-floor-chart-title {
-  margin: 0;
   font: var(--mat-sys-title-large);
   font-weight: 700;
 }
@@ -51,23 +39,12 @@
 
 /* ---- Summary: count tiles + distribution bar ---- */
 
-.room-status-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .status-count-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
 }
 
 .status-count-tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--room-status-accent) 28%, transparent);
   border-radius: 14px;
@@ -83,7 +60,6 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
   background-color: var(--room-status-surface);
   color: var(--room-status-on-surface);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room-status-accent) 35%, transparent);
@@ -106,11 +82,9 @@
 }
 
 .room-status-distribution {
-  display: flex;
   gap: 3px;
   height: 10px;
   border-radius: 999px;
-  overflow: hidden;
   background-color: var(--app-color-card-raised);
 }
 
@@ -123,12 +97,8 @@
 /* ---- Building: floor rows, ground line, basements ---- */
 
 .room-building {
-  display: flex;
-  flex-direction: column;
   border: 1px solid var(--app-color-border-subtle);
   border-top: 4px solid var(--mat-sys-primary);
-  border-radius: 16px;
-  overflow: hidden;
   background-color: var(--app-color-card);
 }
 
@@ -154,7 +124,6 @@
 }
 
 .room-floor-rail {
-  display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
@@ -177,21 +146,15 @@
 .room-tile-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, 136px);
-  gap: 10px;
   padding: 14px 16px 18px;
 }
 
 .room-ground-line {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 0;
   border-top: 3px solid var(--mat-sys-primary);
 }
 
 .room-ground-line-label {
-  position: relative;
   top: -1px;
   padding: 2px 12px;
   border-radius: 999px;
@@ -205,13 +168,11 @@
 /* ---- Room tile ---- */
 
 .room-tile {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 8px;
-  width: 100%;
   min-height: 64px;
   padding: 10px 10px 10px 14px;
   border: 1px solid color-mix(in srgb, var(--room-status-accent) 40%, transparent);
@@ -219,9 +180,7 @@
   background: var(--room-status-pattern), var(--room-status-surface);
   color: var(--room-status-on-surface);
   font: inherit;
-  text-align: left;
   cursor: pointer;
-  overflow: hidden;
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
@@ -307,15 +266,7 @@
 /* ---- Legend ---- */
 
 .room-status-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-}
-
-.room-status-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 8px 24px;
 }
 
 .room-status-legend-swatch {
@@ -324,7 +275,6 @@
   width: 26px;
   height: 26px;
   border: 1px solid color-mix(in srgb, var(--room-status-accent) 40%, transparent);
-  border-radius: 8px;
   background: var(--room-status-pattern), var(--room-status-surface);
   color: var(--room-status-accent);
 

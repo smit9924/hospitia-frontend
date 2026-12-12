@@ -2,7 +2,6 @@
 .booking-details-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 16px;
 }
 
 .booking-details-wide {
@@ -22,16 +21,11 @@
 
 // Booking history: a vertical line with one dot per step.
 .booking-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   padding-inline-start: 16px;
   border-inline-start: 2px solid var(--app-color-border-subtle);
 }
 
 .booking-timeline-entry {
-  position: relative;
-
   &::before {
     content: '';
     position: absolute;

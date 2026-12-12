@@ -40,7 +40,7 @@
     } @else {
       <!-- Form: Booking -->
       <form
-        class="booking-form d-flex flex-column gap-16 w-100"
+        class="booking-form d-flex flex-column align-center gap-16 w-100"
         [formGroup]="stayForm"
         (ngSubmit)="onSubmit()"
       >
@@ -143,7 +143,7 @@
 
             @if (isBackDated() && !isEditMode) {
               <!-- NOTICE: Back-dated booking -->
-              <div class="booking-notice d-flex flex-column gap-8" role="note">
+              <div class="booking-notice d-flex flex-column gap-8 rounded-12" role="note">
                 <p class="body-medium m-0">
                   <mat-icon svgIcon="warning" class="booking-notice-icon" aria-hidden="true" />
                   <span i18n>This booking is back-dated.</span>
@@ -183,7 +183,10 @@
 
             @if (price(); as stayPrice) {
               <!-- TEXT: Price -->
-              <p class="booking-price body-medium m-0" aria-live="polite">
+              <p
+                class="booking-price body-medium m-0 d-flex wrap justify-space-between rounded-12"
+                aria-live="polite"
+              >
                 <span class="text-secondary" i18n>Price</span>
                 <span i18n
                   >{{ stayPrice.nights }} night(s) × {{ stayPrice.currencyCode }}
@@ -225,6 +228,7 @@
           </mat-card-header>
           <mat-card-content>
             <app-booking-guests-section
+              class="d-flex flex-column gap-24"
               [capacity]="selectedRoom()?.roomType?.capacity ?? null"
               [roomNumber]="selectedRoom()?.roomNumber ?? null"
               [showErrors]="submitAttempted()"

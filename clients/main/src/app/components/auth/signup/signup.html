@@ -24,7 +24,7 @@
       </div>
 
       <mat-tab-group
-        class="signup-tabs"
+        class="signup-tabs w-100"
         dynamicHeight
         aria-label="Select signup type"
         i18n-aria-label
@@ -58,7 +58,7 @@
 </app-auth-layout>
 
 <ng-template #customerSignupPanel>
-  <div class="signup-panel pt-24">
+  <div class="signup-panel w-100 pt-24">
     <form
       aria-labelledby="signup-heading"
       [formGroup]="customerSignupForm"
@@ -221,7 +221,7 @@
 </ng-template>
 
 <ng-template #ownerSignupPanel>
-  <div class="signup-panel pt-24">
+  <div class="signup-panel w-100 pt-24">
     <form aria-labelledby="signup-heading" [formGroup]="ownerSignupForm" (ngSubmit)="signupOwner()">
       <div class="d-flex flex-column gap-24">
         <mat-form-field class="w-100">
@@ -395,7 +395,10 @@
       [matTooltip]="'Sign up with Facebook'"
       (click)="showComingSoonPopup()"
     >
-      <mat-icon svgIcon="facebookLogo" class="social-signup-icon icon-facebook-logo" />
+      <mat-icon
+        svgIcon="facebookLogo"
+        class="social-signup-icon d-flex justify-center align-center icon-facebook-logo"
+      />
     </button>
 
     <!-- BUTTON: Sign up with X (twitter) -->
@@ -407,7 +410,10 @@
       [matTooltip]="'Sign up with X (Twitter)'"
       (click)="showComingSoonPopup()"
     >
-      <mat-icon svgIcon="xTwitterLogo" class="social-signup-icon icon-x-twitter-logo" />
+      <mat-icon
+        svgIcon="xTwitterLogo"
+        class="social-signup-icon d-flex justify-center align-center icon-x-twitter-logo"
+      />
     </button>
 
     <!-- BUTTON: Sign up with google -->
@@ -419,7 +425,10 @@
       [matTooltip]="'Sign up with Google'"
       (click)="showComingSoonPopup()"
     >
-      <mat-icon svgIcon="googleLogo" class="social-signup-icon icon-google-logo" />
+      <mat-icon
+        svgIcon="googleLogo"
+        class="social-signup-icon d-flex justify-center align-center icon-google-logo"
+      />
     </button>
   </div>
 

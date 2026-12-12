@@ -1,5 +1,5 @@
 <!-- Dialog: Room status -->
-<h2 mat-dialog-title class="d-flex align-center gap-12">
+<h2 mat-dialog-title class="d-flex align-center gap-16">
   <span class="room-status-dialog-badge" aria-hidden="true" [class]="currentStatus.statusClass">
     <mat-icon [svgIcon]="currentStatus.icon" />
   </span>
@@ -8,7 +8,7 @@
 
 <mat-dialog-content class="d-flex flex-column gap-16">
   <!-- Section: Room details -->
-  <dl class="room-status-dialog-details m-0">
+  <dl class="room-status-dialog-details m-0 gap-16">
     <div>
       <dt class="body-small text-secondary" i18n>Floor</dt>
       <dd class="body-large m-0">
@@ -37,7 +37,7 @@
   @if (room.occupancy; as occupancy) {
     <!-- Section: Current booking -->
     <section
-      class="room-status-dialog-booking d-flex flex-column gap-4"
+      class="room-status-dialog-booking d-flex flex-column gap-4 rounded-12"
       aria-labelledby="current-booking-heading"
     >
       <div class="d-flex wrap align-center justify-space-between gap-8">
@@ -78,13 +78,13 @@
     >
     @if (room.occupancy) {
       <!-- TEXT: Occupied room warning -->
-      <p class="room-status-dialog-warning body-small m-0" role="note">
+      <p class="room-status-dialog-warning body-small m-0 d-flex align-center gap-8" role="note">
         <mat-icon svgIcon="warning" aria-hidden="true" />
         <span i18n>This room has a guest booking today.</span>
       </p>
     }
     <div
-      class="room-status-options"
+      class="room-status-options gap-8"
       role="radiogroup"
       aria-labelledby="room-status-dialog-options-label"
     >
@@ -93,7 +93,7 @@
         <button
           type="button"
           role="radio"
-          class="room-status-option"
+          class="room-status-option d-flex flex-column align-center gap-4 rounded-12 text-center"
           [class]="option.statusClass"
           [attr.aria-checked]="option.value === room.status"
           [class.room-status-option--current]="option.value === room.status"

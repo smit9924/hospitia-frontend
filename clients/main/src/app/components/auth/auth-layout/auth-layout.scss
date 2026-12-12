@@ -18,10 +18,7 @@
 
 // Stays in view while a long form (sign-up) scrolls.
 .auth-brand-panel {
-  position: sticky;
-  top: 0;
   height: 100dvh;
-  overflow: hidden;
   color: var(--app-color-on-brand-panel);
   background:
     radial-gradient(
@@ -50,27 +47,15 @@
   }
 }
 
+// Gap stays here: the short-screen media query below overrides it.
 .auth-brand-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   gap: 32px;
-  height: 100%;
   max-width: 520px;
   margin-inline: auto;
   padding: 48px 48px 40px;
-  overflow-y: auto;
 }
 
 // Logo mark + product name (live text, so it stays readable on any background).
-.auth-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .auth-logo-name {
   font: var(--mat-sys-headline-small);
   font-weight: 800;
@@ -81,14 +66,7 @@
   color: var(--app-color-on-brand-panel);
 }
 
-.auth-brand-message {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .auth-brand-eyebrow {
-  margin: 0;
   font: var(--mat-sys-label-large);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -96,7 +74,6 @@
 }
 
 .auth-brand-headline {
-  margin: 0;
   font: var(--mat-sys-headline-medium);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -104,24 +81,11 @@
 }
 
 .auth-brand-text {
-  margin: 0;
   font: var(--mat-sys-body-large);
 }
 
 .auth-brand-benefits {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font: var(--mat-sys-body-large);
-}
-
-.auth-brand-benefit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .auth-brand-benefit-icon {
@@ -141,21 +105,19 @@
 
 /* ---- Form panel ---- */
 
+// Justify, gap and padding stay here: the media queries below override them.
 .auth-form-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
   gap: 24px;
   padding: 48px 32px;
 }
 
 .auth-form-container {
-  width: 100%;
   max-width: 460px;
 }
 
 // Shown only when the brand panel is hidden.
+// Display stays here (not `d-flex`): hidden on wide screens, flex in the tablet media query.
 .auth-compact-logo {
   display: none;
   color: var(--mat-sys-on-surface);
@@ -170,7 +132,7 @@
 
 @media screen and (min-width: 1024px) and (max-height: 760px) {
   .auth-brand-content {
-    gap: 20px;
+    gap: 24px;
     padding-block: 32px 28px;
   }
 }
@@ -209,7 +171,7 @@
 
 @media screen and (max-width: 599.98px) {
   .auth-form-panel {
-    gap: 20px;
+    gap: 16px;
     padding: 28px 16px 32px;
   }
 

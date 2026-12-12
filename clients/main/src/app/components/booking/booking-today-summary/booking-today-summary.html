@@ -1,22 +1,22 @@
 <!-- Section: Today -->
-<section class="d-flex flex-column gap-12" aria-labelledby="booking-today-heading">
+<section class="d-flex flex-column gap-16" aria-labelledby="booking-today-heading">
   <h2 id="booking-today-heading" class="dashboard-today-title m-0" i18n>Today</h2>
   @if (hasLoadError()) {
     <p class="body-medium text-secondary m-0" role="status" i18n>
       Today's bookings could not be loaded.
     </p>
   } @else {
-    <ul class="booking-today-grid list-style-none p-0 m-0">
+    <ul class="booking-today-grid list-style-none p-0 m-0 gap-16">
       @for (tile of tiles(); track tile.label) {
         <li class="d-flex">
           <!-- LINK: Today tile -->
           <a
-            class="booking-today-tile surface-card w-100"
+            class="booking-today-tile surface-card w-100 d-flex align-center gap-16"
             [routerLink]="bookingListingRoute"
             [queryParams]="tile.queryParams"
             [attr.aria-label]="tileLabel(tile)"
           >
-            <span class="booking-today-icon" aria-hidden="true">
+            <span class="booking-today-icon rounded-12" aria-hidden="true">
               <mat-icon [svgIcon]="tile.icon" />
             </span>
             <span class="d-flex flex-column">

@@ -1,21 +1,10 @@
 .signup-container {
-  .signup-tabs {
-    width: 100%;
-  }
-
-  .signup-panel {
-    width: 100%;
-  }
-
   .signup-icon {
     color: var(--mat-sys-primary);
   }
 
   .social-signup-buttons {
     .social-signup-icon {
-      display: flex;
-      justify-content: center;
-      align-items: center;
       height: 60%;
       width: 60%;
     }

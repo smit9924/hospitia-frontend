@@ -1,27 +1,35 @@
 <!-- Layout: Auth (brand panel + form panel) -->
 <div class="auth-layout">
   <!-- Section: Brand panel (wide screens) -->
-  <section class="auth-brand-panel" aria-label="About Hospitia" i18n-aria-label>
-    <div class="auth-brand-content">
+  <section
+    class="auth-brand-panel position-sticky top-0 overflow-hidden"
+    aria-label="About Hospitia"
+    i18n-aria-label
+  >
+    <div
+      class="auth-brand-content position-relative z-1 d-flex flex-column justify-space-between h-100 overflow-y-auto"
+    >
       <!-- IMAGE: Logo -->
-      <div class="auth-logo auth-logo--brand">
+      <div class="auth-logo auth-logo--brand d-flex align-center gap-8">
         <img ngSrc="assets/logo/logo-icon.png" width="46" height="44" alt="" priority />
         <span class="auth-logo-name">Hospitia</span>
       </div>
 
-      <div class="auth-brand-message">
-        <p class="auth-brand-eyebrow" i18n>Guest house management for NGOs</p>
-        <p class="auth-brand-headline" i18n>Every room, guest and team member in one calm place.</p>
-        <p class="auth-brand-text" i18n>
+      <div class="auth-brand-message d-flex flex-column gap-16">
+        <p class="auth-brand-eyebrow m-0" i18n>Guest house management for NGOs</p>
+        <p class="auth-brand-headline m-0" i18n>
+          Every room, guest and team member in one calm place.
+        </p>
+        <p class="auth-brand-text m-0" i18n>
           Hospitia keeps your guest houses running smoothly, so your team can focus on the people
           you host.
         </p>
       </div>
 
       <!-- LIST: Benefits -->
-      <ul class="auth-brand-benefits">
+      <ul class="auth-brand-benefits d-flex flex-column gap-16 m-0 p-0 list-style-none">
         @for (benefit of benefits; track benefit.icon) {
-          <li class="auth-brand-benefit">
+          <li class="auth-brand-benefit d-flex align-center gap-16">
             <span class="auth-brand-benefit-icon" aria-hidden="true">
               <mat-icon [svgIcon]="benefit.icon" />
             </span>
@@ -33,14 +41,14 @@
   </section>
 
   <!-- Section: Form panel -->
-  <div class="auth-form-panel">
+  <div class="auth-form-panel d-flex flex-column align-center">
     <!-- IMAGE: Logo (tablets and phones) -->
-    <div class="auth-logo auth-compact-logo">
+    <div class="auth-logo auth-compact-logo align-center gap-8">
       <img ngSrc="assets/logo/logo-icon.png" width="38" height="36" alt="" />
       <span class="auth-logo-name">Hospitia</span>
     </div>
 
-    <div class="auth-form-container">
+    <div class="auth-form-container w-100">
       <ng-content />
     </div>
   </div>

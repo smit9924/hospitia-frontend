@@ -1,21 +1,3 @@
-.typography-data-card {
-  .typography-data-card-content {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .typography-data-card-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    .typography-data-card {
-      .typography-data-card-subtitle {
-        display: flex;
-        gap: 8px;
-        color: var(--color-text-secondary);
-      }
-    }
-  }
+.typography-data-card-subtitle {
+  color: var(--color-text-secondary);
 }

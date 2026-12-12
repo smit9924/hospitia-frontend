@@ -1,4 +1,4 @@
-<header class="page-header">
+<header class="page-header d-flex wrap align-flex-end justify-space-between gap-16 w-100">
   <div class="page-header-heading" [class.page-header-heading--with-back]="backButton()">
     @if (backButton()) {
       <!-- BUTTON: Back -->
@@ -17,16 +17,16 @@
 
     <div class="page-header-text">
       <!-- TEXT: Page title -->
-      <h1 class="page-header-title">{{ titleText() }}</h1>
+      <h1 class="page-header-title m-0">{{ titleText() }}</h1>
       @if (description()) {
         <!-- TEXT: Page description -->
-        <p class="page-header-description">{{ description() }}</p>
+        <p class="page-header-description m-0">{{ description() }}</p>
       }
     </div>
   </div>
 
   <!-- Section: Page actions -->
-  <div class="page-header-actions">
+  <div class="page-header-actions d-flex wrap align-center gap-8">
     <ng-content select="[pageHeaderActions]" />
   </div>
 </header>

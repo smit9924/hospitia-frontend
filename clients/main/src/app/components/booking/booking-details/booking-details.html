@@ -58,7 +58,7 @@
         <a matButton="outlined" i18n [routerLink]="bookingListingRoute">Back to bookings</a>
       </section>
     } @else if (booking(); as current) {
-      <div class="booking-details-grid">
+      <div class="booking-details-grid gap-16">
         <!-- Section: Stay -->
         <section
           class="listing-card rounded-12 p-24 d-flex flex-column gap-16"
@@ -134,7 +134,7 @@
 
         <!-- Section: Guests -->
         <section
-          class="listing-card rounded-12 p-24 d-flex flex-column gap-12 booking-details-wide"
+          class="listing-card rounded-12 p-24 d-flex flex-column gap-16 booking-details-wide"
           aria-labelledby="guests-heading"
         >
           <h2 id="guests-heading" class="heading-extra-small m-0" i18n>Guests</h2>
@@ -148,13 +148,13 @@
 
         <!-- Section: History -->
         <section
-          class="listing-card rounded-12 p-24 d-flex flex-column gap-12 booking-details-wide"
+          class="listing-card rounded-12 p-24 d-flex flex-column gap-16 booking-details-wide"
           aria-labelledby="history-heading"
         >
           <h2 id="history-heading" class="heading-extra-small m-0" i18n>History</h2>
-          <ol class="booking-timeline list-style-none m-0 p-0">
+          <ol class="booking-timeline list-style-none m-0 p-0 d-flex flex-column gap-16">
             @for (entry of timeline(); track entry.label) {
-              <li class="booking-timeline-entry">
+              <li class="booking-timeline-entry position-relative">
                 <p class="body-medium font-weight-bold m-0">{{ entry.label }}</p>
                 <p class="body-small text-secondary m-0">
                   {{ entry.at | date: 'd MMM y, HH:mm' }}

@@ -108,11 +108,14 @@
           matFab
           type="button"
           aria-label="Login with Facebook"
-          class="br-100 button-facebook"
+          class="rounded-full button-facebook"
           [matTooltip]="'Login with Facebook'"
           (click)="showComingSoonPopup()"
         >
-          <mat-icon svgIcon="facebookLogo" class="social-login-icon icon-facebook-logo" />
+          <mat-icon
+            svgIcon="facebookLogo"
+            class="social-login-icon d-flex justify-center align-center icon-facebook-logo"
+          />
         </button>
 
         <!-- BUTTON: Login with X (twitter) -->
@@ -120,11 +123,14 @@
           matFab
           type="button"
           aria-label="Login in with X (Twitter)"
-          class="br-100 button-x-twitter"
+          class="rounded-full button-x-twitter"
           [matTooltip]="'Login with X (Twitter)'"
           (click)="showComingSoonPopup()"
         >
-          <mat-icon svgIcon="xTwitterLogo" class="social-login-icon icon-x-twitter-logo" />
+          <mat-icon
+            svgIcon="xTwitterLogo"
+            class="social-login-icon d-flex justify-center align-center icon-x-twitter-logo"
+          />
         </button>
 
         <!-- BUTTON: Login with google -->
@@ -132,11 +138,14 @@
           matFab
           type="button"
           aria-label="Login with Google"
-          class="br-100 button-google"
+          class="rounded-full button-google"
           [matTooltip]="'Login with Google'"
           (click)="showComingSoonPopup()"
         >
-          <mat-icon svgIcon="googleLogo" class="social-login-icon icon-google-logo" />
+          <mat-icon
+            svgIcon="googleLogo"
+            class="social-login-icon d-flex justify-center align-center icon-google-logo"
+          />
         </button>
       </div>
 
