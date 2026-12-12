@@ -289,8 +289,13 @@ export class RoomAmenityForm implements OnInit {
       return;
     }
     if (errorResponse?.errorCode === ErrorCodes.ROOM_AMENITY_ALREADY_EXISTS) {
-      // The backend says whether a default or a sibling amenity uses the name.
-      this.showErrorBanner(errorResponse.message);
+      this.showErrorBanner($localize`A room amenity with this name already exists.`);
+      return;
+    }
+    if (errorResponse?.errorCode === ErrorCodes.ROOM_AMENITY_NAME_USED_BY_DEFAULT) {
+      this.showErrorBanner(
+        $localize`A default room amenity with this name already exists. Default amenities are already available in the room type form.`,
+      );
       return;
     }
     if (this.isManagedByAdminsError(error)) {
