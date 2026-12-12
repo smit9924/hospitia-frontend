@@ -242,8 +242,18 @@ export class CreateCurrencyUnit implements OnInit {
     }
 
     if (errorResponse?.errorCode === ErrorCodes.CURRENCY_UNIT_ALREADY_EXISTS) {
-      // The backend says which code clashes; show its message as-is.
-      this.showBanner(errorResponse.message);
+      const currencyCode = this.currencyUnitForm.controls.currencyCode.value.trim().toUpperCase();
+      this.showBanner(
+        $localize`A currency unit with the currency code ${currencyCode}:currencyCode: already exists.`,
+      );
+      return;
+    }
+
+    if (errorResponse?.errorCode === ErrorCodes.CURRENCY_UNIT_NUMERIC_CODE_ALREADY_EXISTS) {
+      const numericCode = this.currencyUnitForm.controls.numericCode.value.trim();
+      this.showBanner(
+        $localize`A currency unit with the numeric code ${numericCode}:numericCode: already exists.`,
+      );
       return;
     }
 
