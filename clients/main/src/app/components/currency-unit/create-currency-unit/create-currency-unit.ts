@@ -167,7 +167,7 @@ export class CreateCurrencyUnit implements OnInit {
           });
         },
         error: (error: HttpErrorResponse) => {
-          if (this.isNotFoundError(error)) {
+          if (this.isNotFoundError(error) || error.status === HttpStatusCode.UnprocessableEntity) {
             this.currencyUnitNotFound.set(true);
             return;
           }

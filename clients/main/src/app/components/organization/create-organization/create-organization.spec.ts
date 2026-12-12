@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -80,5 +80,37 @@ describe('CreateOrganization postal code', () => {
     await enterPostalCode('');
 
     expect(errorText()).toBe('Postal code is required');
+  });
+});
+
+describe('CreateOrganization with a malformed guid', () => {
+  it('shows "Organization not found" instead of the form', async () => {
+    const malformedGuid = '0b6f7c3e-5d2a-4e8b-9f10-2a3b4c5d6e7f0';
+    await TestBed.configureTestingModule({
+      imports: [CreateOrganization],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({ guid: malformedGuid }) },
+          },
+        },
+        { provide: OrganizationType, useValue: { list: () => of({ items: [] }) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CreateOrganization);
+    fixture.detectChanges();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.urlWithParams.includes(malformedGuid))
+      .flush({ detail: [] }, { status: 422, statusText: 'Unprocessable Content' });
+    await fixture.whenStable();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.textContent).toContain('Organization not found');
+    expect(element.querySelector('form')).toBeNull();
   });
 });

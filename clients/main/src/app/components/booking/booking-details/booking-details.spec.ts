@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { config, of, throwError } from 'rxjs';
 import { Booking } from '../../../services/booking/booking';
 import { BookingActions } from '../../../services/booking/booking-actions';
 import { Profile } from '../../../services/profile';
@@ -155,5 +155,44 @@ describe('BookingDetails', () => {
     await render();
 
     expect(element.textContent).toContain('Booking not found');
+  });
+
+  it('reports a malformed booking guid as not found, without an error dialog', async () => {
+    const unhandledError = vi.fn();
+    const previousHandler = config.onUnhandledError;
+    config.onUnhandledError = unhandledError;
+    bookingService.getBooking.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: [] } })),
+    );
+
+    try {
+      await render();
+      // RxJS reports unhandled errors on a later macrotask.
+      await new Promise((resolve) => setTimeout(resolve));
+    } finally {
+      config.onUnhandledError = previousHandler;
+    }
+
+    expect(element.textContent).toContain('Booking not found');
+    expect(unhandledError).not.toHaveBeenCalled();
+  });
+
+  it('still passes other load failures to the global error handler', async () => {
+    const unhandledError = vi.fn();
+    const previousHandler = config.onUnhandledError;
+    config.onUnhandledError = unhandledError;
+    const serverError = new HttpErrorResponse({ status: 500 });
+    bookingService.getBooking.mockReturnValue(throwError(() => serverError));
+
+    try {
+      await render();
+      // RxJS reports unhandled errors on a later macrotask.
+      await new Promise((resolve) => setTimeout(resolve));
+    } finally {
+      config.onUnhandledError = previousHandler;
+    }
+
+    expect(unhandledError).toHaveBeenCalledWith(serverError);
+    expect(element.textContent).not.toContain('Booking not found');
   });
 });

@@ -273,7 +273,8 @@ export class CreateOrganization implements OnInit {
           if (
             error.status === HttpStatusCode.NotFound ||
             (error.error as ApiErrorResponse<unknown>)?.errorCode ===
-              ErrorCodes.ORGANIZATION_NOT_FOUND
+              ErrorCodes.ORGANIZATION_NOT_FOUND ||
+            error.status === HttpStatusCode.UnprocessableEntity
           ) {
             this.organizationNotFound.set(true);
             return;

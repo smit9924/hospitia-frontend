@@ -222,7 +222,7 @@ export class RoomAmenityForm implements OnInit {
             this.amenityManagedByAdmins.set(true);
             return;
           }
-          if (this.isNotFoundError(error)) {
+          if (this.isNotFoundError(error) || error.status === HttpStatusCode.UnprocessableEntity) {
             this.amenityNotFound.set(true);
             return;
           }

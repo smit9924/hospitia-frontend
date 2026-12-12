@@ -280,4 +280,14 @@ describe('CreateBooking', () => {
     expect(element.textContent).toContain('This booking can no longer be changed');
     expect(element.querySelector('form')).toBeNull();
   });
+
+  it('shows "Booking not found" instead of the form for a malformed guid', async () => {
+    bookingService.getBooking.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: [] } })),
+    );
+    await render(UserType.OWNER, { guid: '0b6f7c3e-5d2a-4e8b-9f10-2a3b4c5d6e7f0' });
+
+    expect(element.textContent).toContain('Booking not found');
+    expect(element.querySelector('form')).toBeNull();
+  });
 });

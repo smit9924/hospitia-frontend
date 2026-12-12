@@ -1,7 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Profile } from '../../../services/profile';
 import { Room } from '../../../services/room/room';
 import { RoomType } from '../../../services/room-type/room-type';
@@ -13,18 +14,19 @@ describe('CreateRoom', () => {
   let fixture: ComponentFixture<CreateRoom>;
   let element: HTMLElement;
   const roomTypeService = { listOptions: vi.fn() };
+  const roomService = { create: vi.fn(), update: vi.fn(), getRoom: vi.fn() };
 
-  const render = async (role: UserType) => {
+  const render = async (role: UserType, queryParams: Record<string, string> = {}) => {
     await TestBed.configureTestingModule({
       imports: [CreateRoom],
       providers: [
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { data: {}, queryParamMap: convertToParamMap({}) } },
+          useValue: { snapshot: { data: {}, queryParamMap: convertToParamMap(queryParams) } },
         },
         { provide: RoomType, useValue: roomTypeService },
-        { provide: Room, useValue: { create: vi.fn(), update: vi.fn(), getRoom: vi.fn() } },
+        { provide: Room, useValue: roomService },
         { provide: Profile, useValue: { userProfile: signal(new UserProfileModel({ role })) } },
       ],
     }).compileComponents();
@@ -103,5 +105,15 @@ describe('CreateRoom', () => {
     await typeInto('roomNumber', roomNumber);
 
     expect(errorText()).toBeUndefined();
+  });
+
+  it('shows "Room not found" instead of the form for a malformed guid', async () => {
+    roomService.getRoom.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: [] } })),
+    );
+    await render(UserType.OWNER, { guid: '0b6f7c3e-5d2a-4e8b-9f10-2a3b4c5d6e7f0' });
+
+    expect(element.textContent).toContain('Room not found');
+    expect(element.querySelector('form')).toBeNull();
   });
 });

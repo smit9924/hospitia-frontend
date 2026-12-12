@@ -431,7 +431,10 @@ export class CreateBooking implements OnInit {
       .subscribe({
         next: (booking) => this.fillFormFromBooking(booking),
         error: (error: HttpErrorResponse) => {
-          if (this.isBookingNotFoundError(error)) {
+          if (
+            this.isBookingNotFoundError(error) ||
+            error.status === HttpStatusCode.UnprocessableEntity
+          ) {
             this.bookingNotFound.set(true);
             return;
           }

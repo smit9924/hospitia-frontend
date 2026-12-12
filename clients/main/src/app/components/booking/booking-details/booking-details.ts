@@ -150,7 +150,8 @@ export class BookingDetails implements OnInit {
           const errorCode = (error.error as ApiErrorResponse<unknown> | null)?.errorCode;
           if (
             error.status === HttpStatusCode.NotFound ||
-            errorCode === ErrorCodes.BOOKING_NOT_FOUND
+            errorCode === ErrorCodes.BOOKING_NOT_FOUND ||
+            error.status === HttpStatusCode.UnprocessableEntity
           ) {
             this.notFound.set(true);
             return;

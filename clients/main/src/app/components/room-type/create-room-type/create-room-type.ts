@@ -336,7 +336,10 @@ export class CreateRoomType implements OnInit {
       .subscribe({
         next: (roomType) => this.fillFormFromRoomType(roomType),
         error: (error: HttpErrorResponse) => {
-          if (this.isRoomTypeNotFoundError(error)) {
+          if (
+            this.isRoomTypeNotFoundError(error) ||
+            error.status === HttpStatusCode.UnprocessableEntity
+          ) {
             this.roomTypeNotFound.set(true);
             return;
           }

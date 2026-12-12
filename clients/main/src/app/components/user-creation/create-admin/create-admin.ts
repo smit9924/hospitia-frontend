@@ -169,7 +169,8 @@ export class CreateAdmin implements OnInit {
         error: (error: HttpErrorResponse) => {
           if (
             error.status === HttpStatusCode.NotFound ||
-            (error.error as ApiErrorResponse<unknown>)?.errorCode === ErrorCodes.USER_NOT_FOUND
+            (error.error as ApiErrorResponse<unknown>)?.errorCode === ErrorCodes.USER_NOT_FOUND ||
+            error.status === HttpStatusCode.UnprocessableEntity
           ) {
             this.userNotFound.set(true);
             return;

@@ -1,5 +1,5 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -43,5 +43,35 @@ describe('RoomAmenityForm', () => {
     expect(banner).toHaveBeenLastCalledWith(
       'A default room amenity with this name already exists. Default amenities are already available in the room type form.',
     );
+  });
+
+  it('shows "Room amenity not found" instead of the form for a malformed guid', async () => {
+    const malformedGuid = '0b6f7c3e-5d2a-4e8b-9f10-2a3b4c5d6e7f0';
+    fixture = TestBed.createComponent(RoomAmenityForm);
+    fixture.componentRef.setInput('amenityGuid', malformedGuid);
+    fixture.detectChanges();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.urlWithParams.includes(malformedGuid))
+      .flush({ detail: [] }, { status: 422, statusText: 'Unprocessable Content' });
+    await fixture.whenStable();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.textContent).toContain('Room amenity not found');
+    expect(element.querySelector('form')).toBeNull();
+  });
+
+  it('keeps the form and its banner when saving fails validation', () => {
+    const banner = vi.spyOn(
+      component as unknown as { showErrorBanner: (text: string) => void },
+      'showErrorBanner',
+    );
+
+    component['handleSubmitError'](new HttpErrorResponse({ status: 422, error: { detail: [] } }));
+
+    expect(banner).toHaveBeenLastCalledWith(
+      'Please ensure all fields are filled out correctly before submitting the form.',
+    );
+    expect(component['amenityNotFound']()).toBe(false);
   });
 });
