@@ -233,6 +233,32 @@ describe('CreateBooking', () => {
     expect(banner).not.toContain('Server message');
   });
 
+  it('asks for the missing ID proof of a guest aged 5 or over', async () => {
+    bookingService.create.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              errorCode: ErrorCodes.BOOKING_GUEST_ID_PROOF_MISSING,
+              message: 'Server message that must not be shown',
+            },
+          }),
+      ),
+    );
+    await render(UserType.OWNER);
+    await chooseDates(checkIn, checkOut);
+    form().controls.roomGuid.setValue('room-201');
+    component['primaryGuest'].set(primary);
+
+    component['onSubmit']();
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-banner')?.textContent).toContain(
+      'Every guest aged 5 or over needs an ID proof.',
+    );
+  });
+
   it('keeps the room and check-in date of a checked-in booking', async () => {
     bookingService.getBooking.mockReturnValue(
       of(bookingDetail({ status: BookingStatus.CHECKED_IN })),

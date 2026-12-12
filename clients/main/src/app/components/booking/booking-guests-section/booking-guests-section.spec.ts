@@ -118,7 +118,22 @@ describe('BookingGuestsSection', () => {
     expect(matDialog.open.mock.lastCall?.[1].data).toEqual({
       isPrimary: false,
       primaryAddress: '12 MG Road, Pune',
+      checkInDate: null,
     });
+  });
+
+  it('passes the check-in date to the secondary guest dialog', async () => {
+    matDialog.open.mockReturnValue({ afterClosed: () => of(null) });
+    await render(3, guest('Asha', true), [guest('Ravi')]);
+    const checkInDate = new Date(2027, 5, 10);
+    fixture.componentRef.setInput('checkInDate', checkInDate);
+    await fixture.whenStable();
+
+    button('Add guest').click();
+    expect(matDialog.open.mock.lastCall?.[1].data.checkInDate).toBe(checkInDate);
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Edit Ravi Rao"]')!.click();
+    expect(matDialog.open.mock.lastCall?.[1].data.checkInDate).toBe(checkInDate);
   });
 
   it("updates linked guests when the primary guest's address changes", async () => {

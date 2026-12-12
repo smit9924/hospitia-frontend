@@ -49,11 +49,87 @@ describe('GuestDetailsDialog', () => {
       dateOfBirth: new Date(1988, 0, 9),
       address: ' 12 MG Road, Pune ',
     });
+  const fillIdProof = () =>
+    form().patchValue({ idProofType: IdProofType.PASSPORT, idProofNumber: 'P1234567' });
   const checkbox = () =>
     element.querySelector<HTMLInputElement>('mat-checkbox input[type="checkbox"]');
   const addressField = () => element.querySelector<HTMLTextAreaElement>('textarea')!;
 
+  const checkInDate = new Date(2027, 5, 10);
+  const idProofLabel = () =>
+    Array.from(element.querySelectorAll('mat-label'))
+      .map((label) => label.textContent?.trim())
+      .find((text) => text?.startsWith('ID proof') && text !== 'ID proof number');
+
   beforeEach(() => vi.clearAllMocks());
+
+  it('requires an ID proof for a secondary guest aged 5 or over', async () => {
+    await render({ isPrimary: false, checkInDate });
+    fillRequired();
+
+    submit();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(form().controls.idProofType.hasError('required')).toBe(true);
+    expect(form().controls.idProofNumber.hasError('required')).toBe(true);
+    expect(component['isIdProofOptional']()).toBe(false);
+  });
+
+  it('requires an ID proof for a child who turns 5 on the check-in date', async () => {
+    await render({ isPrimary: false, checkInDate });
+    fillRequired();
+    form().controls.dateOfBirth.setValue(new Date(2022, 5, 10));
+
+    submit();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(form().controls.idProofType.hasError('required')).toBe(true);
+  });
+
+  it('makes the ID proof optional for a child under 5 on the check-in date', async () => {
+    await render({ isPrimary: false, checkInDate });
+    fillRequired();
+    form().controls.dateOfBirth.setValue(new Date(2022, 5, 11));
+    TestBed.tick();
+
+    submit();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+    expect(idProofLabel()).toBe('ID proof (optional)');
+  });
+
+  it('requires the ID proof again when the date of birth makes the guest older', async () => {
+    await render({ isPrimary: false, checkInDate });
+    fillRequired();
+    form().controls.dateOfBirth.setValue(new Date(2024, 0, 9));
+    form().controls.dateOfBirth.setValue(new Date(2010, 0, 9));
+    TestBed.tick();
+
+    submit();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(idProofLabel()).toBe('ID proof');
+  });
+
+  it('measures the age on today when no check-in date is chosen yet', async () => {
+    await render({ isPrimary: false, checkInDate: null });
+    fillRequired();
+    const today = new Date();
+    form().controls.dateOfBirth.setValue(
+      new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()),
+    );
+
+    expect(component['isIdProofOptional']()).toBe(true);
+  });
+
+  it('always requires an ID proof for the primary guest, even a young child', async () => {
+    await render({ isPrimary: true, checkInDate });
+    fillRequired();
+    form().controls.dateOfBirth.setValue(new Date(2024, 0, 9));
+
+    expect(component['isIdProofOptional']()).toBe(false);
+    expect(form().controls.idProofType.hasError('required')).toBe(true);
+  });
 
   it('requires phone and ID proof for the primary guest', async () => {
     await render({ isPrimary: true });
@@ -68,8 +144,10 @@ describe('GuestDetailsDialog', () => {
   });
 
   it('closes with a trimmed guest, an ISO birth date and nulls for empty fields', async () => {
-    await render({ isPrimary: false });
+    await render({ isPrimary: false, checkInDate });
     fillRequired();
+    // A child under 5 on the check-in date may skip the ID proof.
+    form().controls.dateOfBirth.setValue(new Date(2024, 0, 9));
 
     submit();
 
@@ -77,7 +155,7 @@ describe('GuestDetailsDialog', () => {
       firstName: 'Ravi',
       lastName: 'Rao',
       gender: Gender.MALE,
-      dateOfBirth: '1988-01-09',
+      dateOfBirth: '2024-01-09',
       phone: null,
       email: null,
       idProofType: null,
@@ -140,6 +218,7 @@ describe('GuestDetailsDialog', () => {
   it("links a new secondary guest to the primary guest's address by default", async () => {
     await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
     fillRequired();
+    fillIdProof();
     form().controls.address.setValue('12 MG Road, Pune');
 
     expect(checkbox()?.checked).toBe(true);
@@ -167,6 +246,7 @@ describe('GuestDetailsDialog', () => {
   it('clears and requires the address when unticked, then keeps the typed one', async () => {
     await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
     fillRequired();
+    fillIdProof();
     form().controls.addressSameAsPrimary.setValue(false);
 
     expect(form().controls.address.value).toBe('');

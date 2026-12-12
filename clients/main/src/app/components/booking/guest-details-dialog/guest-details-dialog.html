@@ -9,7 +9,10 @@
         required.</span
       >
     } @else {
-      <span i18n>Name, gender, date of birth and address are required.</span>
+      <span i18n
+        >Name, gender, date of birth, address and ID proof are required. ID proof is optional for
+        children under 5.</span
+      >
     }
   </p>
 
@@ -132,14 +135,14 @@
       <!-- SELECT: ID proof type -->
       <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
         <mat-label>
-          @if (isPrimary) {
-            <span i18n>ID proof</span>
-          } @else {
+          @if (isIdProofOptional()) {
             <span i18n>ID proof (optional)</span>
+          } @else {
+            <span i18n>ID proof</span>
           }
         </mat-label>
         <mat-select formControlName="idProofType">
-          @if (!isPrimary) {
+          @if (isIdProofOptional()) {
             <mat-option i18n [value]="null">None</mat-option>
           }
           @for (option of idProofTypeOptions; track option.value) {
@@ -147,7 +150,7 @@
           }
         </mat-select>
         @if (guestForm.controls.idProofType.hasError('required')) {
-          <mat-error i18n>ID proof is required for the primary guest</mat-error>
+          <mat-error i18n>ID proof is required</mat-error>
         }
       </mat-form-field>
 
@@ -161,7 +164,7 @@
           [maxlength]="idProofNumberMaxLength"
         />
         @if (guestForm.controls.idProofNumber.hasError('required')) {
-          <mat-error i18n>ID proof number is required for the primary guest</mat-error>
+          <mat-error i18n>ID proof number is required</mat-error>
         } @else if (guestForm.controls.idProofNumber.hasError('pattern')) {
           <mat-error i18n>Use letters, digits, spaces, - or / only</mat-error>
         }

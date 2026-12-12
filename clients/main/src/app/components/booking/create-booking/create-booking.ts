@@ -207,6 +207,9 @@ export class CreateBooking implements OnInit {
     { initialValue: this.stayForm.getRawValue() },
   );
 
+  /** The chosen check-in date; the guest dialog measures the ID proof age limit on it. */
+  protected readonly checkInDate = computed(() => this.formValue().checkInDate);
+
   /** Stay dates as ISO dates, when both are set and form a valid stay. */
   protected readonly stayDates = computed(() => {
     const { checkInDate, checkOutDate } = this.formValue();
@@ -566,6 +569,9 @@ export class CreateBooking implements OnInit {
         return;
       case ErrorCodes.BOOKING_PRIMARY_GUEST_DETAILS_MISSING:
         this.showErrorBanner($localize`The primary guest needs a phone number and an ID proof.`);
+        return;
+      case ErrorCodes.BOOKING_GUEST_ID_PROOF_MISSING:
+        this.showErrorBanner($localize`Every guest aged 5 or over needs an ID proof.`);
         return;
       case ErrorCodes.BOOKING_INVALID_DATES:
         this.showErrorBanner($localize`Check-out must be after check-in.`);

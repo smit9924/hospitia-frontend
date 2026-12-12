@@ -37,6 +37,8 @@ export class BookingGuestsSection {
   readonly roomNumber = input<string | null>(null);
   /** Shows the "Add the primary guest" error after a save attempt. */
   readonly showErrors = input(false);
+  /** The booking's check-in date; decides whether a young secondary guest needs an ID proof. */
+  readonly checkInDate = input<Date | null>(null);
 
   protected readonly guestCount = computed(
     () => (this.primaryGuest() ? 1 : 0) + this.secondaryGuests().length,
@@ -71,8 +73,13 @@ export class BookingGuestsSection {
     if (!this.canAddSecondary()) {
       return;
     }
-    this.openGuestDialog({ isPrimary: false, primaryAddress: this.primaryAddress() }, (guest) =>
-      this.secondaryGuests.update((guests) => [...guests, guest]),
+    this.openGuestDialog(
+      {
+        isPrimary: false,
+        primaryAddress: this.primaryAddress(),
+        checkInDate: this.checkInDate(),
+      },
+      (guest) => this.secondaryGuests.update((guests) => [...guests, guest]),
     );
   }
 
@@ -82,6 +89,7 @@ export class BookingGuestsSection {
         guest: this.secondaryGuests()[index],
         isPrimary: false,
         primaryAddress: this.primaryAddress(),
+        checkInDate: this.checkInDate(),
       },
       (guest) =>
         this.secondaryGuests.update((guests) =>

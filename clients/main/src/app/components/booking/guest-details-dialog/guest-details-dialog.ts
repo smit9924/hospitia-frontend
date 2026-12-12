@@ -18,7 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { genderOptions, idProofTypeOptions } from '../../../data/booking-options';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
-import { parseIsoDate, toIsoDate } from '../../../utils/iso-date';
+import { ageOn, parseIsoDate, toIsoDate } from '../../../utils/iso-date';
 
 /** Limits shared with the backend (booking service `GuestDetail` model). */
 const NAME_MAX_LENGTH = 100;
@@ -33,13 +33,20 @@ const ID_PROOF_NUMBER_PATTERN = /^[A-Za-z0-9 /-]+$/;
 const ADDRESS_MAX_LENGTH = 500;
 const NATIONALITY_MAX_LENGTH = 100;
 const MAX_AGE_YEARS = 120;
+/** Secondary guests younger than this on the check-in date may skip the ID proof. */
+export const ID_PROOF_EXEMPT_UNDER_AGE_YEARS = 5;
 
 /** Data passed to the guest dialog. */
 export interface GuestDetailsDialogData {
   /** The guest to edit; absent when adding a guest. */
   guest?: BookingGuestInput;
-  /** The primary guest also needs a phone number and an ID proof. */
+  /**
+   * The primary guest also needs a phone number and always an ID proof.
+   * Secondary guests need an ID proof unless they are under 5 on the check-in date.
+   */
   isPrimary: boolean;
+  /** The booking's check-in date; the age for the ID proof rule is measured on it (today when null). */
+  checkInDate?: Date | null;
   /**
    * The primary guest's address, offered to secondary guests through
    * "Address same as primary guest"; null when no primary guest is added yet.
@@ -105,6 +112,8 @@ export class GuestDetailsDialog implements OnInit {
   protected readonly canLinkAddress = !this.isPrimary && !!this.primaryAddress;
   /** Whether the address field shows the primary guest's address (read-only). */
   protected readonly isAddressLinked = signal(false);
+  /** Whether the ID proof may be left out: only for a secondary guest under 5 on the check-in date. */
+  protected readonly isIdProofOptional = signal(false);
   protected readonly isEditing = !!this.data.guest;
   protected readonly titleText = this.isPrimary
     ? $localize`Primary guest`
@@ -188,12 +197,10 @@ export class GuestDetailsDialog implements OnInit {
 
   ngOnInit(): void {
     if (this.isPrimary) {
-      // The primary guest is the contact person: phone and ID proof are required.
-      const { phone, idProofType, idProofNumber } = this.guestForm.controls;
-      phone.addValidators(Validators.required);
-      idProofType.addValidators(Validators.required);
-      idProofNumber.addValidators(Validators.required);
+      // The primary guest is the contact person: phone is required.
+      this.guestForm.controls.phone.addValidators(Validators.required);
     }
+    this.setUpIdProofRequirement();
     const guest = this.data.guest;
     this.setUpAddressLink(guest);
     if (guest) {
@@ -236,6 +243,33 @@ export class GuestDetailsDialog implements OnInit {
         address.setValue(isLinked ? (this.primaryAddress ?? '') : '');
         address.markAsUntouched();
       });
+  }
+
+  /**
+   * ID proof is required for every guest except a secondary guest under 5 on
+   * the check-in date; re-checked whenever the date of birth changes.
+   */
+  private setUpIdProofRequirement(): void {
+    const { dateOfBirth, idProofType, idProofNumber } = this.guestForm.controls;
+    const apply = (birthDate: Date | null): void => {
+      const optional = !this.isPrimary && !!birthDate && this.isUnderIdProofAge(birthDate);
+      this.isIdProofOptional.set(optional);
+      for (const control of [idProofType, idProofNumber]) {
+        if (optional) {
+          control.removeValidators(Validators.required);
+        } else {
+          control.addValidators(Validators.required);
+        }
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    };
+    apply(dateOfBirth.value);
+    dateOfBirth.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(apply);
+  }
+
+  private isUnderIdProofAge(birthDate: Date): boolean {
+    const onDate = this.data.checkInDate ?? new Date();
+    return ageOn(toIsoDate(birthDate), toIsoDate(onDate)) < ID_PROOF_EXEMPT_UNDER_AGE_YEARS;
   }
 
   /** Whether the "type and number together" rule failed (shown under the ID number). */
