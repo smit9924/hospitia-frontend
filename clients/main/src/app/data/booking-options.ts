@@ -47,7 +47,6 @@ export const genderOptions: readonly LabeledOption<Gender>[] = [
   { value: Gender.FEMALE, label: $localize`Female` },
   { value: Gender.MALE, label: $localize`Male` },
   { value: Gender.OTHER, label: $localize`Other` },
-  { value: Gender.PREFER_NOT_TO_SAY, label: $localize`Prefer not to say` },
 ];
 
 /** Identity documents offered in the guest form. */
