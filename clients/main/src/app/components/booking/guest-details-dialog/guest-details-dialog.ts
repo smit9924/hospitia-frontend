@@ -18,6 +18,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { genderOptions, idProofTypeOptions } from '../../../data/booking-options';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
+import { formatAddress } from '../../../utils/address';
 import { ageOn, parseIsoDate, toIsoDate } from '../../../utils/iso-date';
 
 /** Limits shared with the backend (booking service `GuestDetail` model). */
@@ -30,8 +32,13 @@ const EMAIL_MAX_LENGTH = 255;
 const ID_PROOF_NUMBER_MAX_LENGTH = 50;
 /** Letters, digits, spaces, "-" and "/" (e.g. "1234 5678 9012"). */
 const ID_PROOF_NUMBER_PATTERN = /^[A-Za-z0-9 /-]+$/;
-const ADDRESS_MAX_LENGTH = 500;
-const NATIONALITY_MAX_LENGTH = 100;
+/** Address lines and landmark. */
+const ADDRESS_TEXT_MAX_LENGTH = 255;
+/** City, state and country. */
+const ADDRESS_PLACE_MAX_LENGTH = 100;
+const POSTAL_CODE_MAX_LENGTH = 7;
+/** A whole number of up to 7 digits, without a leading zero. */
+const POSTAL_CODE_PATTERN = /^[1-9][0-9]{0,6}$/;
 const MAX_AGE_YEARS = 120;
 /** Secondary guests younger than this on the check-in date may skip the ID proof. */
 export const ID_PROOF_EXEMPT_UNDER_AGE_YEARS = 5;
@@ -51,8 +58,18 @@ export interface GuestDetailsDialogData {
    * The primary guest's address, offered to secondary guests through
    * "Address same as primary guest"; null when no primary guest is added yet.
    */
-  primaryAddress?: string | null;
+  primaryAddress?: AddressInput | null;
 }
+
+type AddressForm = FormGroup<{
+  addressLine1: FormControl<string>;
+  addressLine2: FormControl<string>;
+  landmark: FormControl<string>;
+  city: FormControl<string>;
+  state: FormControl<string>;
+  country: FormControl<string>;
+  postalCode: FormControl<string>;
+}>;
 
 type GuestForm = FormGroup<{
   firstName: FormControl<string>;
@@ -63,9 +80,8 @@ type GuestForm = FormGroup<{
   email: FormControl<string>;
   idProofType: FormControl<IdProofType | null>;
   idProofNumber: FormControl<string>;
-  address: FormControl<string>;
+  address: AddressForm;
   addressSameAsPrimary: FormControl<boolean>;
-  nationality: FormControl<string>;
 }>;
 
 /** Requires the ID proof type and number together (or neither). */
@@ -74,6 +90,14 @@ function idProofPairValidator(group: AbstractControl): ValidationErrors | null {
   const hasType = form.controls.idProofType.value !== null;
   const hasNumber = form.controls.idProofNumber.value.trim() !== '';
   return hasType === hasNumber ? null : { idProofPair: true };
+}
+
+/** Required text: whitespace alone counts as missing. */
+function requiredText(maxLength: number): FormControl<string> {
+  return new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(maxLength)],
+  });
 }
 
 /** Trimmed text, or null when blank. */
@@ -110,7 +134,11 @@ export class GuestDetailsDialog implements OnInit {
   private readonly primaryAddress = this.data.primaryAddress ?? null;
   /** A secondary guest can use the primary guest's address once the primary guest is added. */
   protected readonly canLinkAddress = !this.isPrimary && !!this.primaryAddress;
-  /** Whether the address field shows the primary guest's address (read-only). */
+  /** The primary guest's address on one line, shown instead of the fields while linked. */
+  protected readonly primaryAddressText = this.primaryAddress
+    ? formatAddress(this.primaryAddress)
+    : '';
+  /** Whether this guest uses the primary guest's address, so the address fields are hidden. */
   protected readonly isAddressLinked = signal(false);
   /** Whether the ID proof may be left out: only for a secondary guest under 5 on the check-in date. */
   protected readonly isIdProofOptional = signal(false);
@@ -127,8 +155,9 @@ export class GuestDetailsDialog implements OnInit {
   protected readonly nameMaxLength = NAME_MAX_LENGTH;
   protected readonly phoneMaxLength = PHONE_MAX_LENGTH;
   protected readonly idProofNumberMaxLength = ID_PROOF_NUMBER_MAX_LENGTH;
-  protected readonly addressMaxLength = ADDRESS_MAX_LENGTH;
-  protected readonly nationalityMaxLength = NATIONALITY_MAX_LENGTH;
+  protected readonly addressTextMaxLength = ADDRESS_TEXT_MAX_LENGTH;
+  protected readonly addressPlaceMaxLength = ADDRESS_PLACE_MAX_LENGTH;
+  protected readonly postalCodeMaxLength = POSTAL_CODE_MAX_LENGTH;
 
   /** Birth dates offered by the date picker: at most 120 years ago, not in the future. */
   protected readonly maxBirthDate = new Date();
@@ -178,19 +207,25 @@ export class GuestDetailsDialog implements OnInit {
           Validators.pattern(ID_PROOF_NUMBER_PATTERN),
         ],
       }),
-      address: new FormControl('', {
-        nonNullable: true,
-        validators: [
-          Validators.required,
-          Validators.pattern(/\S/),
-          Validators.maxLength(ADDRESS_MAX_LENGTH),
-        ],
+      address: new FormGroup({
+        addressLine1: requiredText(ADDRESS_TEXT_MAX_LENGTH),
+        addressLine2: new FormControl('', {
+          nonNullable: true,
+          validators: [Validators.maxLength(ADDRESS_TEXT_MAX_LENGTH)],
+        }),
+        landmark: new FormControl('', {
+          nonNullable: true,
+          validators: [Validators.maxLength(ADDRESS_TEXT_MAX_LENGTH)],
+        }),
+        city: requiredText(ADDRESS_PLACE_MAX_LENGTH),
+        state: requiredText(ADDRESS_PLACE_MAX_LENGTH),
+        country: requiredText(ADDRESS_PLACE_MAX_LENGTH),
+        postalCode: new FormControl('', {
+          nonNullable: true,
+          validators: [Validators.required, Validators.pattern(POSTAL_CODE_PATTERN)],
+        }),
       }),
       addressSameAsPrimary: new FormControl(false, { nonNullable: true }),
-      nationality: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.maxLength(NATIONALITY_MAX_LENGTH)],
-      }),
     },
     { validators: [idProofPairValidator] },
   );
@@ -202,7 +237,6 @@ export class GuestDetailsDialog implements OnInit {
     }
     this.setUpIdProofRequirement();
     const guest = this.data.guest;
-    this.setUpAddressLink(guest);
     if (guest) {
       this.guestForm.setValue({
         firstName: guest.firstName,
@@ -213,36 +247,56 @@ export class GuestDetailsDialog implements OnInit {
         email: guest.email ?? '',
         idProofType: guest.idProofType,
         idProofNumber: guest.idProofNumber ?? '',
-        address: this.isAddressLinked() ? (this.primaryAddress ?? '') : (guest.address ?? ''),
-        addressSameAsPrimary: this.isAddressLinked(),
-        nationality: guest.nationality ?? '',
+        address: {
+          addressLine1: guest.address.addressLine1,
+          addressLine2: guest.address.addressLine2 ?? '',
+          landmark: guest.address.landmark ?? '',
+          city: guest.address.city,
+          state: guest.address.state,
+          country: guest.address.country,
+          postalCode: String(guest.address.postalCode),
+        },
+        addressSameAsPrimary: guest.addressSameAsPrimary,
       });
     }
+    // After the guest is filled in: changing the checkbox clears the address.
+    this.setUpAddressLink(guest);
     this.guestForm.updateValueAndValidity();
   }
 
   /**
    * "Address same as primary guest": ticked by default for a new secondary
    * guest once the primary guest is added; disabled until then. Ticking
-   * fills the address with the primary guest's; unticking clears it.
+   * shows the primary guest's address instead of the fields; unticking
+   * shows them empty.
    */
   private setUpAddressLink(guest: BookingGuestInput | undefined): void {
     const { address, addressSameAsPrimary } = this.guestForm.controls;
     if (!this.canLinkAddress) {
+      addressSameAsPrimary.setValue(false);
       addressSameAsPrimary.disable();
       return;
     }
     const linked = guest ? guest.addressSameAsPrimary : true;
-    this.isAddressLinked.set(linked);
     addressSameAsPrimary.setValue(linked);
-    address.setValue(linked ? (this.primaryAddress ?? '') : '');
+    this.applyAddressLink(linked);
     addressSameAsPrimary.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isLinked) => {
-        this.isAddressLinked.set(isLinked);
-        address.setValue(isLinked ? (this.primaryAddress ?? '') : '');
-        address.markAsUntouched();
+        address.reset();
+        this.applyAddressLink(isLinked);
       });
+  }
+
+  /** Hides and disables the address fields while linked, so they don't block saving. */
+  private applyAddressLink(isLinked: boolean): void {
+    const { address } = this.guestForm.controls;
+    this.isAddressLinked.set(isLinked);
+    if (isLinked) {
+      address.disable();
+    } else {
+      address.enable();
+    }
   }
 
   /**
@@ -284,6 +338,15 @@ export class GuestDetailsDialog implements OnInit {
       return;
     }
     const value = this.guestForm.getRawValue();
+    const ownAddress: AddressInput = {
+      addressLine1: value.address.addressLine1.trim(),
+      addressLine2: optionalText(value.address.addressLine2),
+      landmark: optionalText(value.address.landmark),
+      city: value.address.city.trim(),
+      state: value.address.state.trim(),
+      country: value.address.country.trim(),
+      postalCode: Number(value.address.postalCode),
+    };
     this.dialogRef.close({
       ...(this.data.guest?.guid ? { guid: this.data.guest.guid } : {}),
       firstName: value.firstName.trim(),
@@ -294,9 +357,8 @@ export class GuestDetailsDialog implements OnInit {
       email: optionalText(value.email),
       idProofType: value.idProofType,
       idProofNumber: optionalText(value.idProofNumber),
-      address: this.isAddressLinked() ? (this.primaryAddress ?? '') : value.address.trim(),
+      address: this.isAddressLinked() && this.primaryAddress ? this.primaryAddress : ownAddress,
       addressSameAsPrimary: this.isAddressLinked(),
-      nationality: optionalText(value.nationality),
     });
   }
 

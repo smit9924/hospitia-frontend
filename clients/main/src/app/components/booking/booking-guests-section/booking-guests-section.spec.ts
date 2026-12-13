@@ -4,7 +4,18 @@ import { of } from 'rxjs';
 import { Dialog } from '../../../services/dialog';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
 import { BookingGuestsSection } from './booking-guests-section';
+
+const address: AddressInput = {
+  addressLine1: '12 MG Road',
+  addressLine2: null,
+  landmark: null,
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: 411001,
+};
 
 const guest = (firstName: string, primary = false): BookingGuestInput => ({
   firstName,
@@ -15,9 +26,8 @@ const guest = (firstName: string, primary = false): BookingGuestInput => ({
   email: null,
   idProofType: primary ? IdProofType.AADHAAR : null,
   idProofNumber: primary ? '123412341234' : null,
-  address: '12 MG Road, Pune',
+  address,
   addressSameAsPrimary: false,
-  nationality: null,
 });
 
 describe('BookingGuestsSection', () => {
@@ -117,7 +127,7 @@ describe('BookingGuestsSection', () => {
 
     expect(matDialog.open.mock.lastCall?.[1].data).toEqual({
       isPrimary: false,
-      primaryAddress: '12 MG Road, Pune',
+      primaryAddress: address,
       checkInDate: null,
     });
   });
@@ -138,9 +148,11 @@ describe('BookingGuestsSection', () => {
 
   it("updates linked guests when the primary guest's address changes", async () => {
     const linked = { ...guest('Ravi'), addressSameAsPrimary: true };
-    const own = { ...guest('Meera'), address: '5 Lake View, Nashik' };
+    const newAddress = { ...address, addressLine1: '9 New Street', city: 'Mumbai' };
+    const ownAddress = { ...address, addressLine1: '5 Lake View', city: 'Nashik' };
+    const own = { ...guest('Meera'), address: ownAddress };
     matDialog.open.mockReturnValue({
-      afterClosed: () => of({ ...guest('Asha', true), address: '9 New Street, Mumbai' }),
+      afterClosed: () => of({ ...guest('Asha', true), address: newAddress }),
     });
     await render(3, guest('Asha', true), [linked, own]);
 
@@ -148,8 +160,8 @@ describe('BookingGuestsSection', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.secondaryGuests().map((item) => item.address)).toEqual([
-      '9 New Street, Mumbai',
-      '5 Lake View, Nashik',
+      newAddress,
+      ownAddress,
     ]);
   });
 });

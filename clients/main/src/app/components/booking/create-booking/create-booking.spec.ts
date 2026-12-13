@@ -10,9 +10,20 @@ import { UserType } from '../../../types/enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../../../types/enums/booking';
 import { ErrorCodes } from '../../../types/enums/error-codes';
 import { AvailableRoom, BookingDetail, BookingGuestInput } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
 import { UserProfileModel } from '../../../types/models/users/user-profile-model';
 import { addDaysToIsoDate, parseIsoDate, todayIsoDate } from '../../../utils/iso-date';
 import { CreateBooking, formatRoomOption } from './create-booking';
+
+const address: AddressInput = {
+  addressLine1: '12 MG Road',
+  addressLine2: null,
+  landmark: null,
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: 411001,
+};
 
 const inr = { guid: 'cur-inr', currencyCode: 'INR', currencyName: 'Indian rupee', minorUnit: 2 };
 const room201: AvailableRoom = {
@@ -31,9 +42,8 @@ const primary: BookingGuestInput = {
   email: null,
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '123412341234',
-  address: '12 MG Road, Pune',
+  address,
   addressSameAsPrimary: false,
-  nationality: null,
 };
 const checkIn = addDaysToIsoDate(todayIsoDate(), 5);
 const checkOut = addDaysToIsoDate(todayIsoDate(), 8);

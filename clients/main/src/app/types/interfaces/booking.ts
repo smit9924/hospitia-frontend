@@ -1,5 +1,6 @@
 import { UserType } from '../enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../enums/booking';
+import { AddressInput } from './common';
 import { CurrencyUnitOption } from './currency-unit';
 import { PaginatedResponse } from './pagination';
 import { OrganizationReference } from './room-amenity';
@@ -40,10 +41,9 @@ export interface BookingGuestInput {
   idProofType: IdProofType | null;
   idProofNumber: string | null;
   /** Required for every guest; for a linked guest, a copy of the primary guest's address. */
-  address: string;
-  /** A secondary guest that uses the primary guest's address; kept in sync by the backend. */
+  address: AddressInput;
+  /** A secondary guest that uses the primary guest's address; the backend stores one shared address. */
   addressSameAsPrimary: boolean;
-  nationality: string | null;
 }
 
 /** A saved guest; `idProofNumber` is masked except in the booking details. */

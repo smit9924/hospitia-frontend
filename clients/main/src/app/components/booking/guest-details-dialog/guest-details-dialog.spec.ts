@@ -3,7 +3,29 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
 import { GuestDetailsDialog, GuestDetailsDialogData } from './guest-details-dialog';
+
+const address: AddressInput = {
+  addressLine1: '12 MG Road',
+  addressLine2: null,
+  landmark: null,
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: 411001,
+};
+
+/** `address` as typed in the form: untrimmed, with blank optional fields. */
+const typedAddress = {
+  addressLine1: ' 12 MG Road ',
+  addressLine2: '',
+  landmark: '  ',
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: '411001',
+};
 
 const existingGuest: BookingGuestInput = {
   guid: 'guest-1',
@@ -15,9 +37,8 @@ const existingGuest: BookingGuestInput = {
   email: null,
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '123412341234',
-  address: '12 MG Road, Pune',
+  address,
   addressSameAsPrimary: false,
-  nationality: 'Indian',
 };
 
 describe('GuestDetailsDialog', () => {
@@ -40,6 +61,7 @@ describe('GuestDetailsDialog', () => {
     await fixture.whenStable();
   };
   const form = () => component['guestForm'];
+  const addressForm = () => form().controls.address;
   const submit = () => component['submit']();
   const fillRequired = () =>
     form().patchValue({
@@ -47,13 +69,14 @@ describe('GuestDetailsDialog', () => {
       lastName: 'Rao',
       gender: Gender.MALE,
       dateOfBirth: new Date(1988, 0, 9),
-      address: ' 12 MG Road, Pune ',
+      address: typedAddress,
     });
   const fillIdProof = () =>
     form().patchValue({ idProofType: IdProofType.PASSPORT, idProofNumber: 'P1234567' });
   const checkbox = () =>
     element.querySelector<HTMLInputElement>('mat-checkbox input[type="checkbox"]');
-  const addressField = () => element.querySelector<HTMLTextAreaElement>('textarea')!;
+  const addressFields = () =>
+    Array.from(element.querySelectorAll<HTMLInputElement>('[formGroupName="address"] input'));
 
   const checkInDate = new Date(2027, 5, 10);
   const idProofLabel = () =>
@@ -160,9 +183,8 @@ describe('GuestDetailsDialog', () => {
       email: null,
       idProofType: null,
       idProofNumber: null,
-      address: '12 MG Road, Pune',
+      address,
       addressSameAsPrimary: false,
-      nationality: null,
     });
   });
 
@@ -197,38 +219,69 @@ describe('GuestDetailsDialog', () => {
     expect(element.textContent).toContain('Save');
   });
 
-  it('requires an address', async () => {
+  it('requires the address, city, state, country and postal code', async () => {
     await render({ isPrimary: true });
     fillRequired();
-    form().controls.address.setValue('   ');
+    addressForm().reset();
+    addressForm().patchValue({ addressLine1: '   ', city: ' ' });
 
     submit();
+    TestBed.tick();
 
     expect(dialogRef.close).not.toHaveBeenCalled();
-    expect(form().controls.address.hasError('pattern')).toBe(true);
+    for (const name of ['Address line 1', 'City', 'State', 'Country', 'Postal code']) {
+      expect(element.textContent).toContain(`${name} is required`);
+    }
+    expect(addressForm().controls.addressLine2.valid).toBe(true);
+    expect(addressForm().controls.landmark.valid).toBe(true);
   });
+
+  it.each(['0123', '12345678', 'AB12', ' 411001'])(
+    'refuses the postal code "%s"',
+    async (postalCode) => {
+      await render({ isPrimary: false, checkInDate });
+      fillRequired();
+      fillIdProof();
+      addressForm().controls.postalCode.setValue(postalCode);
+
+      submit();
+      TestBed.tick();
+
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(element.textContent).toContain(
+        'Postal code must be a number of up to 7 digits and cannot start with 0',
+      );
+    },
+  );
 
   it('offers no "same as primary" option to the primary guest', async () => {
     await render({ isPrimary: true });
 
     expect(checkbox()).toBeNull();
-    expect(addressField().readOnly).toBe(false);
+    expect(addressFields()).toHaveLength(7);
   });
 
   it("links a new secondary guest to the primary guest's address by default", async () => {
-    await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
-    fillRequired();
+    await render({ isPrimary: false, primaryAddress: address });
+    form().patchValue({
+      firstName: 'Ravi',
+      lastName: 'Rao',
+      gender: Gender.MALE,
+      dateOfBirth: new Date(1988, 0, 9),
+    });
     fillIdProof();
-    form().controls.address.setValue('12 MG Road, Pune');
 
     expect(checkbox()?.checked).toBe(true);
-    expect(addressField().readOnly).toBe(true);
-    expect(element.textContent).toContain("Uses the primary guest's address");
+    expect(addressFields()).toHaveLength(0);
+    expect(element.querySelector('#address-link-summary')?.textContent).toContain(
+      '12 MG Road, Pune, Maharashtra, India 411001',
+    );
+    expect(checkbox()?.getAttribute('aria-describedby')).toBe('address-link-summary');
 
     submit();
 
     expect(dialogRef.close).toHaveBeenCalledWith(
-      expect.objectContaining({ address: '12 MG Road, Pune', addressSameAsPrimary: true }),
+      expect.objectContaining({ address, addressSameAsPrimary: true }),
     );
   });
 
@@ -240,35 +293,75 @@ describe('GuestDetailsDialog', () => {
     expect(element.querySelector('#address-link-hint')?.textContent).toContain(
       'Add the primary guest first',
     );
-    expect(addressField().readOnly).toBe(false);
+    expect(addressFields()).toHaveLength(7);
   });
 
-  it('clears and requires the address when unticked, then keeps the typed one', async () => {
-    await render({ isPrimary: false, primaryAddress: '12 MG Road, Pune' });
+  it('shows empty, required fields when unticked, then keeps the typed address', async () => {
+    await render({ isPrimary: false, primaryAddress: address });
+    checkbox()!.click();
+    TestBed.tick();
+
+    expect(addressFields().map((field) => field.value)).toEqual(Array(7).fill(''));
+    expect(element.querySelector('#address-link-summary')).toBeNull();
     fillRequired();
     fillIdProof();
-    form().controls.addressSameAsPrimary.setValue(false);
-
-    expect(form().controls.address.value).toBe('');
+    addressForm().reset();
     submit();
     expect(dialogRef.close).not.toHaveBeenCalled();
 
-    form().controls.address.setValue('5 Lake View, Nashik');
+    addressForm().setValue({ ...typedAddress, addressLine1: '5 Lake View', city: 'Nashik' });
     submit();
 
     expect(dialogRef.close).toHaveBeenCalledWith(
-      expect.objectContaining({ address: '5 Lake View, Nashik', addressSameAsPrimary: false }),
+      expect.objectContaining({
+        address: { ...address, addressLine1: '5 Lake View', city: 'Nashik' },
+        addressSameAsPrimary: false,
+      }),
     );
   });
 
-  it("shows a linked guest with the primary guest's current address", async () => {
+  it('discards the typed address when ticked again', async () => {
+    await render({ guest: existingGuest, isPrimary: false, primaryAddress: address });
+    form().controls.addressSameAsPrimary.setValue(true);
+    form().controls.addressSameAsPrimary.setValue(false);
+
+    expect(addressForm().controls.addressLine1.value).toBe('');
+  });
+
+  it("keeps an unlinked secondary guest's own address when editing", async () => {
+    const ownAddress: AddressInput = {
+      ...address,
+      addressLine1: '5 Lake View',
+      addressLine2: 'College Road',
+      landmark: 'Near the lake',
+    };
     await render({
-      guest: { ...existingGuest, address: 'old text', addressSameAsPrimary: true },
+      guest: { ...existingGuest, address: ownAddress },
       isPrimary: false,
-      primaryAddress: '9 New Street, Mumbai',
+      primaryAddress: address,
+    });
+
+    expect(checkbox()?.checked).toBe(false);
+    submit();
+
+    expect(dialogRef.close).toHaveBeenCalledWith({ ...existingGuest, address: ownAddress });
+  });
+
+  it("shows a linked guest with the primary guest's current address", async () => {
+    const currentAddress = { ...address, addressLine1: '9 New Street', city: 'Mumbai' };
+    await render({
+      guest: { ...existingGuest, addressSameAsPrimary: true },
+      isPrimary: false,
+      primaryAddress: currentAddress,
     });
 
     expect(checkbox()?.checked).toBe(true);
-    expect(form().controls.address.value).toBe('9 New Street, Mumbai');
+    expect(element.querySelector('#address-link-summary')?.textContent).toContain(
+      '9 New Street, Mumbai',
+    );
+    submit();
+    expect(dialogRef.close).toHaveBeenCalledWith(
+      expect.objectContaining({ address: currentAddress, addressSameAsPrimary: true }),
+    );
   });
 });

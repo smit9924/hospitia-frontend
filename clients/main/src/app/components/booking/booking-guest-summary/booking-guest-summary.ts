@@ -1,11 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import { getGenderLabel, getIdProofTypeLabel } from '../../../data/booking-options';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { formatAddress } from '../../../utils/address';
 import { ageOn, todayIsoDate } from '../../../utils/iso-date';
 
 /**
- * One guest of a booking as a compact card: name, gender, age, contact and
- * ID proof (shown as given: masked in listings, full in the details).
+ * One guest of a booking as a compact card: name, gender, age, contact,
+ * address and ID proof (shown as given: masked in listings, full in the details).
  * Row actions (e.g. Edit, Remove) are projected with `[guestActions]`.
  */
 @Component({
@@ -36,12 +37,11 @@ export class BookingGuestSummary {
       ? `${getIdProofTypeLabel(idProofType)} ${idProofNumber}`
       : null;
   });
-  /** Nationality and address, noting when the address is the primary guest's. */
-  protected readonly origin = computed(() => {
+  /** Home address, noting when it is the primary guest's. */
+  protected readonly address = computed(() => {
     const guest = this.guest();
     return [
-      guest.nationality,
-      guest.address,
+      formatAddress(guest.address),
       guest.addressSameAsPrimary ? $localize`Same as primary guest` : null,
     ]
       .filter((part): part is string => !!part)

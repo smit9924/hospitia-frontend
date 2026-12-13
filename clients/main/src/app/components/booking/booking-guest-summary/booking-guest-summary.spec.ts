@@ -1,8 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
 import { ageOn, todayIsoDate } from '../../../utils/iso-date';
 import { BookingGuestSummary } from './booking-guest-summary';
+
+const address: AddressInput = {
+  addressLine1: '12 MG Road',
+  addressLine2: null,
+  landmark: null,
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: 411001,
+};
 
 const guest: BookingGuestInput = {
   firstName: 'Asha',
@@ -13,9 +24,8 @@ const guest: BookingGuestInput = {
   email: 'asha@example.org',
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '••••••••1234',
-  address: 'Pune',
+  address,
   addressSameAsPrimary: false,
-  nationality: 'Indian',
 };
 
 describe('BookingGuestSummary', () => {
@@ -28,7 +38,7 @@ describe('BookingGuestSummary', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('shows the name, details, ID proof as given and origin', async () => {
+  it('shows the name, details, ID proof as given and address', async () => {
     const element = await render(false);
     const age = ageOn(guest.dateOfBirth, todayIsoDate());
 
@@ -37,7 +47,7 @@ describe('BookingGuestSummary', () => {
       `Female · ${age} years · +91 98450 12345 · asha@example.org`,
     );
     expect(element.textContent).toContain('Aadhaar ••••••••1234');
-    expect(element.textContent).toContain('Indian · Pune');
+    expect(element.textContent).toContain('12 MG Road, Pune, Maharashtra, India 411001');
     expect(element.textContent).not.toContain('Primary');
   });
 
@@ -54,7 +64,7 @@ describe('BookingGuestSummary', () => {
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Indian · Pune · Same as primary guest',
+      '12 MG Road, Pune, Maharashtra, India 411001 · Same as primary guest',
     );
   });
 });

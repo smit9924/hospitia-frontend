@@ -16,10 +16,8 @@
         <span i18n>ID proof: </span><span>{{ idProof() }}</span>
       </p>
     }
-    @if (origin()) {
-      <!-- TEXT: Nationality and address -->
-      <p class="body-small text-secondary m-0 wb-break-word">{{ origin() }}</p>
-    }
+    <!-- TEXT: Address -->
+    <p class="body-small text-secondary m-0 wb-break-word">{{ address() }}</p>
   </div>
 
   <!-- Section: Guest actions -->

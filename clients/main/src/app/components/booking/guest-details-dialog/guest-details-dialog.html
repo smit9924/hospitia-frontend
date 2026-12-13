@@ -181,9 +181,18 @@
       <div class="d-flex flex-column gap-4">
         @if (canLinkAddress) {
           <!-- CHECKBOX: Address same as primary guest -->
-          <mat-checkbox formControlName="addressSameAsPrimary" i18n
+          <mat-checkbox
+            formControlName="addressSameAsPrimary"
+            i18n
+            [aria-describedby]="isAddressLinked() ? 'address-link-summary' : ''"
             >Address same as primary guest</mat-checkbox
           >
+          @if (isAddressLinked()) {
+            <!-- TEXT: The primary guest's address -->
+            <p id="address-link-summary" class="body-medium text-secondary m-0 wb-break-word">
+              {{ primaryAddressText }}
+            </p>
+          }
         } @else {
           <!-- CHECKBOX: Address same as primary guest (no primary guest yet) -->
           <mat-checkbox
@@ -200,39 +209,129 @@
       </div>
     }
 
-    <!-- TEXT FIELD: Address -->
-    <mat-form-field subscriptSizing="dynamic" class="w-100">
-      <mat-label i18n>Address</mat-label>
-      <textarea
-        matInput
-        formControlName="address"
-        rows="2"
-        [readonly]="isAddressLinked()"
-        [maxlength]="addressMaxLength"
-      ></textarea>
-      @if (isAddressLinked()) {
-        <mat-hint i18n>Uses the primary guest's address</mat-hint>
-      }
-      @if (
-        guestForm.controls.address.hasError('required') ||
-        guestForm.controls.address.hasError('pattern')
-      ) {
-        <mat-error i18n>Enter the address</mat-error>
-      }
-    </mat-form-field>
+    @if (!isAddressLinked()) {
+      <!-- Section: Address -->
+      <div class="d-flex flex-column gap-16" formGroupName="address">
+        <!-- TEXT FIELD: Address line 1 -->
+        <mat-form-field subscriptSizing="dynamic" class="w-100">
+          <mat-label i18n>Address line 1</mat-label>
+          <input
+            matInput
+            formControlName="addressLine1"
+            autocomplete="off"
+            placeholder="Flat no. / building"
+            i18n-placeholder
+            [maxlength]="addressTextMaxLength"
+          />
+          @if (
+            guestForm.controls.address.controls.addressLine1.hasError('required') ||
+            guestForm.controls.address.controls.addressLine1.hasError('pattern')
+          ) {
+            <mat-error i18n>Address line 1 is required</mat-error>
+          }
+        </mat-form-field>
 
-    <!-- TEXT FIELD: Nationality -->
-    <mat-form-field subscriptSizing="dynamic" class="w-100">
-      <mat-label i18n>Nationality (optional)</mat-label>
-      <input
-        matInput
-        formControlName="nationality"
-        autocomplete="off"
-        placeholder="e.g. Indian"
-        i18n-placeholder
-        [maxlength]="nationalityMaxLength"
-      />
-    </mat-form-field>
+        <!-- TEXT FIELD: Address line 2 -->
+        <mat-form-field subscriptSizing="dynamic" class="w-100">
+          <mat-label i18n>Address line 2 (optional)</mat-label>
+          <input
+            matInput
+            formControlName="addressLine2"
+            autocomplete="off"
+            placeholder="Street / area"
+            i18n-placeholder
+            [maxlength]="addressTextMaxLength"
+          />
+        </mat-form-field>
+
+        <!-- TEXT FIELD: Landmark -->
+        <mat-form-field subscriptSizing="dynamic" class="w-100">
+          <mat-label i18n>Landmark (optional)</mat-label>
+          <input
+            matInput
+            formControlName="landmark"
+            autocomplete="off"
+            placeholder="Nearby landmark"
+            i18n-placeholder
+            [maxlength]="addressTextMaxLength"
+          />
+        </mat-form-field>
+
+        <div class="d-flex wrap align-flex-start gap-16">
+          <!-- TEXT FIELD: City -->
+          <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+            <mat-label i18n>City</mat-label>
+            <input
+              matInput
+              formControlName="city"
+              autocomplete="off"
+              [maxlength]="addressPlaceMaxLength"
+            />
+            @if (
+              guestForm.controls.address.controls.city.hasError('required') ||
+              guestForm.controls.address.controls.city.hasError('pattern')
+            ) {
+              <mat-error i18n>City is required</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- TEXT FIELD: State -->
+          <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+            <mat-label i18n>State</mat-label>
+            <input
+              matInput
+              formControlName="state"
+              autocomplete="off"
+              [maxlength]="addressPlaceMaxLength"
+            />
+            @if (
+              guestForm.controls.address.controls.state.hasError('required') ||
+              guestForm.controls.address.controls.state.hasError('pattern')
+            ) {
+              <mat-error i18n>State is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="d-flex wrap align-flex-start gap-16">
+          <!-- TEXT FIELD: Country -->
+          <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+            <mat-label i18n>Country</mat-label>
+            <input
+              matInput
+              formControlName="country"
+              autocomplete="off"
+              [maxlength]="addressPlaceMaxLength"
+            />
+            @if (
+              guestForm.controls.address.controls.country.hasError('required') ||
+              guestForm.controls.address.controls.country.hasError('pattern')
+            ) {
+              <mat-error i18n>Country is required</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- TEXT FIELD: Postal code -->
+          <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+            <mat-label i18n>Postal code</mat-label>
+            <input
+              matInput
+              formControlName="postalCode"
+              autocomplete="off"
+              inputmode="numeric"
+              [maxlength]="postalCodeMaxLength"
+            />
+            @if (guestForm.controls.address.controls.postalCode.hasError('required')) {
+              <mat-error i18n>Postal code is required</mat-error>
+            } @else if (guestForm.controls.address.controls.postalCode.hasError('pattern')) {
+              <mat-error i18n
+                >Postal code must be a number of up to 7 digits and cannot start with 0</mat-error
+              >
+            }
+          </mat-form-field>
+        </div>
+      </div>
+    }
   </form>
 </mat-dialog-content>
 

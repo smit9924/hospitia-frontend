@@ -1,3 +1,4 @@
+import { AddressDto, AddressInput } from './common';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationTypeListItem } from './organization-type';
 
@@ -22,20 +23,6 @@ export interface OrganizationListItem {
 export type OrganizationListQuery = PaginatedQuery<OrganizationSortBy>;
 
 export type OrganizationListResponse = PaginatedResponse<OrganizationListItem>;
-
-export interface AddressInput {
-  addressLine1: string;
-  addressLine2: string | null;
-  landmark: string | null;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: number;
-}
-
-export interface AddressDto extends AddressInput {
-  guid: string;
-}
 
 export interface OrganizationMemberSummary {
   guid: string;

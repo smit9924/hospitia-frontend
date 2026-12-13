@@ -9,8 +9,19 @@ import { Profile } from '../../../services/profile';
 import { UserType } from '../../../types/enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingDetail } from '../../../types/interfaces/booking';
+import { AddressInput } from '../../../types/interfaces/common';
 import { UserProfileModel } from '../../../types/models/users/user-profile-model';
 import { BookingDetails } from './booking-details';
+
+const address: AddressInput = {
+  addressLine1: '12 MG Road',
+  addressLine2: null,
+  landmark: null,
+  city: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: 411001,
+};
 
 const detail: BookingDetail = {
   guid: 'booking-1',
@@ -53,9 +64,8 @@ const detail: BookingDetail = {
     email: null,
     idProofType: IdProofType.AADHAAR,
     idProofNumber: '123412341234',
-    address: '12 MG Road, Pune',
+    address,
     addressSameAsPrimary: false,
-    nationality: null,
   },
   secondaryGuests: [
     {
@@ -68,9 +78,8 @@ const detail: BookingDetail = {
       email: null,
       idProofType: null,
       idProofNumber: null,
-      address: '12 MG Road, Pune',
+      address,
       addressSameAsPrimary: false,
-      nationality: null,
     },
   ],
 };
