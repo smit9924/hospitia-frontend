@@ -25,6 +25,7 @@ import { Profile } from '../../../services/profile';
 import { UserType } from '../../../types/enums/auth';
 import { BookingAction, BookingStatus } from '../../../types/enums/booking';
 import { BookingListItem, BookingSortBy } from '../../../types/interfaces/booking';
+import { formatContactNumber } from '../../../utils/contact-number';
 import { parseIsoDate, toIsoDate } from '../../../utils/iso-date';
 import { PageHeader } from '../../common/page-header/page-header';
 import { Searchbar } from '../../common/searchbar/searchbar';
@@ -71,6 +72,7 @@ export class BookingListing implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly titleText = $localize`Bookings`;
+  protected readonly formatContactNumber = formatContactNumber;
   protected readonly descriptionText = $localize`Stays booked in your guest houses, with their guests.`;
   protected readonly pageSizeOptions = [5, 10, 25, 50];
   protected readonly statusOptions = bookingStatusOptions;

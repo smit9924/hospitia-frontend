@@ -1,3 +1,5 @@
+import { FlagIconList } from './flag-icon-list';
+
 export const IconList = [
   {
     name: 'visibility',
@@ -275,4 +277,5 @@ export const IconList = [
     name: 'block',
     src: 'assets/icons/block.svg',
   },
+  ...FlagIconList,
 ];

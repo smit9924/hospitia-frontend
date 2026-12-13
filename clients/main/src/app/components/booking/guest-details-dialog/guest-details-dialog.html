@@ -93,28 +93,111 @@
     </div>
 
     <div class="d-flex wrap align-flex-start gap-16">
-      <!-- TEXT FIELD: Phone -->
+      <!-- AUTOCOMPLETE: Country code -->
       <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
-        <mat-label i18n>Phone</mat-label>
+        <mat-label i18n>Country code</mat-label>
+        @if (selectedFlagIcon(); as flagIcon) {
+          <!-- ICON: Selected country flag -->
+          <mat-icon matPrefix aria-hidden="true" [svgIcon]="flagIcon" />
+        }
         <input
+          #countryInput
           matInput
-          formControlName="phone"
-          type="tel"
+          formControlName="country"
+          type="text"
           autocomplete="off"
-          placeholder="e.g. +91 98450 12345"
+          placeholder="Search country or code"
           i18n-placeholder
-          [maxlength]="phoneMaxLength"
+          [matAutocomplete]="countryAutocomplete"
+          (input)="searchCountries($event)"
+          (focus)="countryInput.select()"
         />
-        @if (guestForm.controls.phone.hasError('required')) {
-          <mat-error i18n>Phone is required for the primary guest</mat-error>
-        } @else if (
-          guestForm.controls.phone.hasError('pattern') ||
-          guestForm.controls.phone.hasError('minlength')
-        ) {
-          <mat-error i18n>Enter 7 to 20 digits, spaces, +, -, ( or )</mat-error>
+        <mat-icon matSuffix class="mr-8" svgIcon="chevronDown" aria-hidden="true" />
+        <mat-autocomplete
+          #countryAutocomplete="matAutocomplete"
+          [requireSelection]="true"
+          [displayWith]="getCountryLabel"
+          (closed)="resetCountrySearch()"
+        >
+          @for (country of countryOptions(); track country.guid) {
+            <!-- OPTION: Country code -->
+            <mat-option [value]="country">
+              <span class="d-flex align-center">
+                @if (getFlagIconName(country.isoCode); as flagIcon) {
+                  <!-- ICON: Country flag, loaded only once the option is visible -->
+                  @defer (on viewport) {
+                    <mat-icon aria-hidden="true" [svgIcon]="flagIcon" />
+                  } @placeholder {
+                    <mat-icon aria-hidden="true" />
+                  }
+                }
+                <span>{{ getCountryLabel(country) }}</span>
+              </span>
+            </mat-option>
+          } @empty {
+            <!-- OPTION: No countries -->
+            <mat-option disabled i18n>No countries found</mat-option>
+          }
+        </mat-autocomplete>
+        @if (countriesState() === 'loading') {
+          <mat-hint i18n>Loading countries…</mat-hint>
+        }
+        @if (guestForm.controls.country.hasError('required')) {
+          <mat-error i18n>Select a country code</mat-error>
         }
       </mat-form-field>
 
+      <!-- TEXT FIELD: Phone -->
+      <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+        <mat-label i18n>Phone</mat-label>
+        <input matInput formControlName="phone" type="tel" autocomplete="off" />
+        @if (phoneRule(); as rule) {
+          <mat-hint>
+            @if (rule.min === rule.max) {
+              <span i18n>{{ rule.max }} digits</span>
+            } @else {
+              <span i18n>{{ rule.min }} to {{ rule.max }} digits</span>
+            }
+          </mat-hint>
+        }
+        @if (phoneRule(); as rule) {
+          <mat-hint align="end">{{ phoneDigitCount() }}/{{ rule.max }}</mat-hint>
+        }
+        @if (guestForm.controls.phone.hasError('required')) {
+          <mat-error i18n>Phone is required for the primary guest</mat-error>
+        } @else if (guestForm.controls.phone.hasError('pattern')) {
+          <mat-error i18n>Enter digits only, without the country code</mat-error>
+        } @else if (guestForm.controls.phone.hasError('countriesUnavailable')) {
+          <mat-error i18n>The number can't be checked until the countries are loaded</mat-error>
+        } @else if (guestForm.controls.phone.hasError('digits')) {
+          <mat-error>
+            @if (phoneRule(); as rule) {
+              @if (rule.min === rule.max) {
+                <span i18n
+                  >Enter {rule.max, select, 8 {an} 11 {an} other {a}} {{ rule.max }}-digit number
+                  for {{ rule.country }}</span
+                >
+              } @else {
+                <span i18n
+                  >Enter {{ rule.min }} to {{ rule.max }} digits for {{ rule.country }}</span
+                >
+              }
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (countriesState() === 'failed') {
+      <!-- Section: Countries failed to load -->
+      <div class="d-flex wrap align-center gap-8" role="alert">
+        <span class="body-medium text-error" i18n>Countries couldn't be loaded.</span>
+        <!-- BUTTON: Retry loading countries -->
+        <button matButton type="button" i18n (click)="loadCountries()">Retry</button>
+      </div>
+    }
+
+    <div class="d-flex wrap align-flex-start gap-16">
       <!-- TEXT FIELD: Email -->
       <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
         <mat-label i18n>Email (optional)</mat-label>

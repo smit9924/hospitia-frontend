@@ -48,12 +48,14 @@ import {
   AvailableRoom,
   BookingDetail,
   BookingGuestInput,
+  BookingGuestRequest,
   BookingStayRequest,
 } from '../../../types/interfaces/booking';
 import { ApiErrorResponse } from '../../../types/interfaces/common';
 import { OrganizationReference } from '../../../types/interfaces/room-amenity';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
+import { toContactNumberRequest } from '../../../utils/contact-number';
 import {
   addDaysToIsoDate,
   nightsBetween,
@@ -516,9 +518,13 @@ export class CreateBooking implements OnInit {
       checkInDate: toIsoDate(value.checkInDate as Date),
       checkOutDate: toIsoDate(value.checkOutDate as Date),
       notes: value.notes.trim() || null,
-      primaryGuest: this.primaryGuest() as BookingGuestInput,
-      secondaryGuests: this.secondaryGuests(),
+      primaryGuest: this.toGuestRequest(this.primaryGuest() as BookingGuestInput),
+      secondaryGuests: this.secondaryGuests().map((guest) => this.toGuestRequest(guest)),
     };
+  }
+
+  private toGuestRequest(guest: BookingGuestInput): BookingGuestRequest {
+    return { ...guest, contactNumber: toContactNumberRequest(guest.contactNumber) };
   }
 
   /** Localized reason the selected room can't be booked, naming the room when it is known. */
@@ -575,6 +581,16 @@ export class CreateBooking implements OnInit {
         return;
       case ErrorCodes.BOOKING_GUEST_ID_PROOF_MISSING:
         this.showErrorBanner($localize`Every guest aged 5 or over needs an ID proof.`);
+        return;
+      case ErrorCodes.COUNTRY_NOT_FOUND:
+        this.showErrorBanner(
+          $localize`The country of a guest's phone number is no longer available. Edit the guest and choose another country code.`,
+        );
+        return;
+      case ErrorCodes.CONTACT_NUMBER_INVALID_LENGTH:
+        this.showErrorBanner(
+          $localize`A guest's phone number doesn't have the right number of digits for its country. Edit the guest and correct it.`,
+        );
         return;
       case ErrorCodes.BOOKING_INVALID_DATES:
         this.showErrorBanner($localize`Check-out must be after check-in.`);

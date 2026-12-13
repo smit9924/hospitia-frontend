@@ -38,7 +38,11 @@ const listItem: BookingListItem = {
     guid: 'g1',
     firstName: 'Asha',
     lastName: 'Rao',
-    phone: '+91 98450 12345',
+    contactNumber: {
+      guid: 'number-1',
+      number: '9845012345',
+      country: { guid: 'country-in', isoCode: 'IN', name: 'India', dialCode: '91' },
+    },
     idProofType: IdProofType.AADHAAR,
     idProofNumber: '••••••••1234',
   },

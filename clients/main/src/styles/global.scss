@@ -13,7 +13,8 @@ router-outlet ~ * {
 }
 
 // Set the fill color of all `mat-icon` components to the current text color. This allows
-// icons to automatically adapt to the color of their surrounding text
-mat-icon svg {
+// icons to automatically adapt to the color of their surrounding text. Country flags keep their
+// own colors (see `_material-icon-override.scss`).
+mat-icon:where(:not([data-mat-icon-name$='_4_3'], [data-mat-icon-name$='_1_1'])) svg {
   fill: currentColor;
 }

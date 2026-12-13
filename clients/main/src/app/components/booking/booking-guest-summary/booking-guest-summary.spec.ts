@@ -20,7 +20,11 @@ const guest: BookingGuestInput = {
   lastName: 'Rao',
   gender: Gender.FEMALE,
   dateOfBirth: '1990-05-17',
-  phone: '+91 98450 12345',
+  contactNumber: {
+    guid: 'number-1',
+    number: '9845012345',
+    country: { guid: 'country-in', isoCode: 'IN', name: 'India', dialCode: '91' },
+  },
   email: 'asha@example.org',
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '••••••••1234',
@@ -44,7 +48,7 @@ describe('BookingGuestSummary', () => {
 
     expect(element.textContent).toContain('Asha Rao');
     expect(element.textContent).toContain(
-      `Female · ${age} years · +91 98450 12345 · asha@example.org`,
+      `Female · ${age} years · +91 9845012345 · asha@example.org`,
     );
     expect(element.textContent).toContain('Aadhaar ••••••••1234');
     expect(element.textContent).toContain('12 MG Road, Pune, Maharashtra, India 411001');

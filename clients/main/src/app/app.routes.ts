@@ -45,7 +45,9 @@ import { BookingDetails } from './components/booking/booking-details/booking-det
 import { RoomAmenityListing } from './components/room-amenity/room-amenity-listing/room-amenity-listing';
 import { CreateRoomAmenity } from './components/room-amenity/create-room-amenity/create-room-amenity';
 import { CurrencyUnitListing } from './components/currency-unit/currency-unit-listing/currency-unit-listing';
+import { CountryListing } from './components/country/country-listing/country-listing';
 import { CreateCurrencyUnit } from './components/currency-unit/create-currency-unit/create-currency-unit';
+import { CreateCountry } from './components/country/create-country/create-country';
 import { NoOrganization } from './components/onboarding/no-organization/no-organization';
 import { organizationOnboardingGuard } from './guards/organization-onboarding/organization-onboarding-guard';
 
@@ -542,6 +544,31 @@ export const routes: Routes = [
       {
         path: 'create',
         component: CreateCurrencyUnit,
+        canActivate: [permissionGuard],
+        data: {
+          requiredPermission: [UserType.ADMIN],
+          showNavbar: true,
+          showFooter: true,
+        },
+      },
+    ],
+  },
+  {
+    path: 'country',
+    children: [
+      {
+        path: 'listing',
+        component: CountryListing,
+        canActivate: [permissionGuard],
+        data: {
+          requiredPermission: [UserType.ADMIN],
+          showNavbar: true,
+          showFooter: true,
+        },
+      },
+      {
+        path: 'create',
+        component: CreateCountry,
         canActivate: [permissionGuard],
         data: {
           requiredPermission: [UserType.ADMIN],

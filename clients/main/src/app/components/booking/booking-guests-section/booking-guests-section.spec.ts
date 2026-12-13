@@ -22,7 +22,13 @@ const guest = (firstName: string, primary = false): BookingGuestInput => ({
   lastName: 'Rao',
   gender: Gender.FEMALE,
   dateOfBirth: '1990-05-17',
-  phone: primary ? '+91 98450 12345' : null,
+  contactNumber: primary
+    ? {
+        guid: 'number-1',
+        number: '9845012345',
+        country: { guid: 'country-in', isoCode: 'IN', name: 'India', dialCode: '91' },
+      }
+    : null,
   email: null,
   idProofType: primary ? IdProofType.AADHAAR : null,
   idProofNumber: primary ? '123412341234' : null,

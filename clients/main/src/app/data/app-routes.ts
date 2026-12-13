@@ -68,6 +68,11 @@ export const appRoutes = {
   createCurrencyUnit: '/currency-unit/create',
   // *** End Currency units ***
 
+  // Countries
+  countryListing: '/country/listing',
+  createCountry: '/country/create',
+  // *** End Countries ***
+
   // Organization onboarding
   onboardingCreateOrganization: '/onboarding/create-organization',
   onboardingNoOrganization: '/onboarding/no-organization',

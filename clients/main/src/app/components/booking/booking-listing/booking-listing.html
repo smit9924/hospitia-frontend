@@ -164,7 +164,11 @@
                   @if (booking.primaryGuest; as guest) {
                     <span class="d-flex flex-column">
                       <span>{{ guest.firstName }} {{ guest.lastName }}</span>
-                      <span class="body-small text-secondary">{{ guest.phone }}</span>
+                      @if (guest.contactNumber; as contactNumber) {
+                        <span class="body-small text-secondary">{{
+                          formatContactNumber(contactNumber)
+                        }}</span>
+                      }
                     </span>
                   }
                 </td>

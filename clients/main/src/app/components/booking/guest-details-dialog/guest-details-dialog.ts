@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -8,26 +8,28 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { genderOptions, idProofTypeOptions } from '../../../data/booking-options';
+import { Country } from '../../../services/country/country';
 import { Gender, IdProofType } from '../../../types/enums/booking';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
-import { AddressInput } from '../../../types/interfaces/common';
+import { AddressInput, ContactNumber } from '../../../types/interfaces/common';
+import { CountryOption, CountryReference } from '../../../types/interfaces/country';
 import { formatAddress } from '../../../utils/address';
+import { normalizeContactNumber } from '../../../utils/contact-number';
+import { getFlagIconName } from '../../../utils/flag-icon';
 import { ageOn, parseIsoDate, toIsoDate } from '../../../utils/iso-date';
 
 /** Limits shared with the backend (booking service `GuestDetail` model). */
 const NAME_MAX_LENGTH = 100;
-const PHONE_MIN_LENGTH = 7;
-const PHONE_MAX_LENGTH = 20;
-/** Digits, spaces, "+", "-", "(" and ")" (e.g. "+91 98450 12345"). */
-const PHONE_PATTERN = /^[0-9+()\- ]+$/;
 const EMAIL_MAX_LENGTH = 255;
 const ID_PROOF_NUMBER_MAX_LENGTH = 50;
 /** Letters, digits, spaces, "-" and "/" (e.g. "1234 5678 9012"). */
@@ -40,6 +42,8 @@ const POSTAL_CODE_MAX_LENGTH = 7;
 /** A whole number of up to 7 digits, without a leading zero. */
 const POSTAL_CODE_PATTERN = /^[1-9][0-9]{0,6}$/;
 const MAX_AGE_YEARS = 120;
+/** ISO code of the country preselected for a guest without a phone number (India). */
+const DEFAULT_COUNTRY_ISO_CODE = 'IN';
 /** Secondary guests younger than this on the check-in date may skip the ID proof. */
 export const ID_PROOF_EXEMPT_UNDER_AGE_YEARS = 5;
 
@@ -76,6 +80,7 @@ type GuestForm = FormGroup<{
   lastName: FormControl<string>;
   gender: FormControl<Gender | null>;
   dateOfBirth: FormControl<Date | null>;
+  country: FormControl<CountryReference | null>;
   phone: FormControl<string>;
   email: FormControl<string>;
   idProofType: FormControl<IdProofType | null>;
@@ -114,9 +119,11 @@ function optionalText(value: string): string | null {
   selector: 'app-guest-details-dialog',
   imports: [
     MatDialogModule,
+    MatAutocompleteModule,
     MatButtonModule,
     MatCheckboxModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
     MatDatepickerModule,
@@ -129,6 +136,7 @@ export class GuestDetailsDialog implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<GuestDetailsDialog, BookingGuestInput | null>);
   private readonly data = inject<GuestDetailsDialogData>(MAT_DIALOG_DATA);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly countryService = inject(Country);
 
   protected readonly isPrimary = this.data.isPrimary;
   private readonly primaryAddress = this.data.primaryAddress ?? null;
@@ -150,10 +158,46 @@ export class GuestDetailsDialog implements OnInit {
       : $localize`Add guest`;
   protected readonly submitLabel = this.isEditing ? $localize`Save` : $localize`Add`;
 
+  private readonly countries = signal<CountryOption[]>([]);
+  protected readonly countriesState = signal<'loading' | 'loaded' | 'failed'>('loading');
+  private readonly countrySearch = signal('');
+  /** Countries matching the search by name, ISO code or dial code (with or without "+"). */
+  protected readonly countryOptions = computed(() => {
+    const term = this.countrySearch().trim().toLowerCase();
+    if (!term) {
+      return this.countries();
+    }
+    const dialCode = term.replace(/^\+/, '');
+    return this.countries().filter(
+      (country) =>
+        country.name.toLowerCase().includes(term) ||
+        country.isoCode.toLowerCase().startsWith(term) ||
+        (!!dialCode && country.dialCode.startsWith(dialCode)),
+    );
+  });
+  protected readonly selectedCountry = signal<CountryReference | null>(null);
+  protected readonly selectedFlagIcon = computed(() => {
+    const country = this.selectedCountry();
+    return country && getFlagIconName(country.isoCode);
+  });
+  protected readonly getFlagIconName = getFlagIconName;
+  /** Length rule of the selected country; null while it is unknown. */
+  protected readonly phoneRule = computed(() => {
+    const guid = this.selectedCountry()?.guid;
+    const country = this.countries().find((option) => option.guid === guid);
+    return country
+      ? {
+          country: country.name,
+          min: country.contactNumberMinDigits,
+          max: country.contactNumberMaxDigits,
+        }
+      : null;
+  });
+  protected readonly phoneDigitCount = signal(0);
+
   protected readonly genderOptions = genderOptions;
   protected readonly idProofTypeOptions = idProofTypeOptions;
   protected readonly nameMaxLength = NAME_MAX_LENGTH;
-  protected readonly phoneMaxLength = PHONE_MAX_LENGTH;
   protected readonly idProofNumberMaxLength = ID_PROOF_NUMBER_MAX_LENGTH;
   protected readonly addressTextMaxLength = ADDRESS_TEXT_MAX_LENGTH;
   protected readonly addressPlaceMaxLength = ADDRESS_PLACE_MAX_LENGTH;
@@ -187,13 +231,12 @@ export class GuestDetailsDialog implements OnInit {
       }),
       gender: new FormControl<Gender | null>(null, { validators: [Validators.required] }),
       dateOfBirth: new FormControl<Date | null>(null, { validators: [Validators.required] }),
+      country: new FormControl<CountryReference | null>(null, {
+        validators: [() => this.validateCountry()],
+      }),
       phone: new FormControl('', {
         nonNullable: true,
-        validators: [
-          Validators.minLength(PHONE_MIN_LENGTH),
-          Validators.maxLength(PHONE_MAX_LENGTH),
-          Validators.pattern(PHONE_PATTERN),
-        ],
+        validators: [(control) => this.validatePhone(control.value)],
       }),
       email: new FormControl('', {
         nonNullable: true,
@@ -231,10 +274,6 @@ export class GuestDetailsDialog implements OnInit {
   );
 
   ngOnInit(): void {
-    if (this.isPrimary) {
-      // The primary guest is the contact person: phone is required.
-      this.guestForm.controls.phone.addValidators(Validators.required);
-    }
     this.setUpIdProofRequirement();
     const guest = this.data.guest;
     if (guest) {
@@ -243,7 +282,8 @@ export class GuestDetailsDialog implements OnInit {
         lastName: guest.lastName,
         gender: guest.gender,
         dateOfBirth: parseIsoDate(guest.dateOfBirth),
-        phone: guest.phone ?? '',
+        country: guest.contactNumber?.country ?? null,
+        phone: guest.contactNumber?.number ?? '',
         email: guest.email ?? '',
         idProofType: guest.idProofType,
         idProofNumber: guest.idProofNumber ?? '',
@@ -261,7 +301,126 @@ export class GuestDetailsDialog implements OnInit {
     }
     // After the guest is filled in: changing the checkbox clears the address.
     this.setUpAddressLink(guest);
+    this.setUpPhoneChecks();
+    this.loadCountries();
     this.guestForm.updateValueAndValidity();
+  }
+
+  /** Country and phone are checked against each other, so each rechecks the other on change. */
+  private setUpPhoneChecks(): void {
+    const { country, phone } = this.guestForm.controls;
+    country.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
+      this.selectedCountry.set(selected);
+      phone.updateValueAndValidity({ emitEvent: false });
+      if (phone.value) {
+        // Show at once that the number doesn't fit the new country.
+        phone.markAsTouched();
+      }
+    });
+    phone.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((text) => {
+      this.phoneDigitCount.set(text.replace(/[^0-9]/g, '').length);
+      country.updateValueAndValidity({ emitEvent: false });
+    });
+    this.phoneDigitCount.set(phone.value.length);
+    this.selectedCountry.set(country.value);
+  }
+
+  /** Loads the country codes; until they are loaded the country can't be changed. */
+  protected loadCountries(): void {
+    const { country, phone } = this.guestForm.controls;
+    country.disable({ emitEvent: false });
+    this.countriesState.set('loading');
+    this.countryService
+      .listOptions()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (countries) => {
+          this.countries.set(countries);
+          this.countriesState.set('loaded');
+          country.enable({ emitEvent: false });
+          const isoCode = country.value?.isoCode ?? DEFAULT_COUNTRY_ISO_CODE;
+          country.setValue(
+            countries.find((option) => option.guid === country.value?.guid) ??
+              countries.find((option) => option.isoCode === isoCode) ??
+              null,
+            { emitEvent: false },
+          );
+          this.selectedCountry.set(country.value);
+          phone.updateValueAndValidity({ emitEvent: false });
+          country.updateValueAndValidity({ emitEvent: false });
+          this.guestForm.updateValueAndValidity();
+          if (phone.value) {
+            // Show at once that the number doesn't fit the country's current rule.
+            phone.markAsTouched();
+          }
+        },
+        error: () => {
+          this.countriesState.set('failed');
+          phone.updateValueAndValidity({ emitEvent: false });
+          this.guestForm.updateValueAndValidity();
+        },
+      });
+  }
+
+  /** Filters the country codes while the user types in the country field. */
+  protected searchCountries(event: Event): void {
+    this.countrySearch.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Shows every country again once the list closes. */
+  protected resetCountrySearch(): void {
+    this.countrySearch.set('');
+  }
+
+  protected getCountryLabel(country: CountryReference | null): string {
+    return country ? `${country.name} (+${country.dialCode})` : '';
+  }
+
+  /** A number needs a country; without a number the country doesn't matter. */
+  private validateCountry(): ValidationErrors | null {
+    // Runs once while the form is being created.
+    const controls = this.guestForm?.controls;
+    if (!controls || !normalizeContactNumber(controls.phone.value)) {
+      return null;
+    }
+    return controls.country.value ? null : { required: true };
+  }
+
+  /**
+   * Digits only, as many as the country allows now. This also applies to a number
+   * saved before the country's rule changed.
+   */
+  private validatePhone(text: string): ValidationErrors | null {
+    const number = normalizeContactNumber(text);
+    if (!number) {
+      return this.isPrimary ? { required: true } : null;
+    }
+    if (!/^[0-9]+$/.test(number)) {
+      return { pattern: true };
+    }
+    const country = this.guestForm?.controls.country.value ?? null;
+    if (this.countriesState() !== 'loaded') {
+      return { countriesUnavailable: true };
+    }
+    const rule = this.countries().find((option) => option.guid === country?.guid);
+    if (!rule) {
+      // The country field shows what is missing.
+      return null;
+    }
+    const isAllowed =
+      number.length >= rule.contactNumberMinDigits && number.length <= rule.contactNumberMaxDigits;
+    return isAllowed ? null : { digits: true };
+  }
+
+  /** The entered contact number, or null when the phone is blank. */
+  private buildContactNumber(): ContactNumber | null {
+    const { country, phone } = this.guestForm.getRawValue();
+    const number = normalizeContactNumber(phone);
+    if (!number || !country) {
+      return null;
+    }
+    const { guid, isoCode, name, dialCode } = country;
+    return { number, country: { guid, isoCode, name, dialCode } };
   }
 
   /**
@@ -353,7 +512,7 @@ export class GuestDetailsDialog implements OnInit {
       lastName: value.lastName.trim(),
       gender: value.gender as Gender,
       dateOfBirth: toIsoDate(value.dateOfBirth as Date),
-      phone: optionalText(value.phone),
+      contactNumber: this.buildContactNumber(),
       email: optionalText(value.email),
       idProofType: value.idProofType,
       idProofNumber: optionalText(value.idProofNumber),

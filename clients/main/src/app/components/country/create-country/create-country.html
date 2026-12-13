@@ -1,0 +1,199 @@
+<div class="w-100">
+  <app-page-header [titleText]="titleText()" [backButton]="true" />
+
+  <div class="page-container page-container--form">
+    @if (isEditMode() && isLoadingCountry()) {
+      <!-- STATE: Loading country -->
+      <section
+        class="form-card rounded-12 p-24 w-100 d-flex flex-column align-center justify-center gap-8 text-center"
+        role="status"
+        aria-live="polite"
+      >
+        <p class="heading-extra-small m-0" i18n>Loading...</p>
+      </section>
+    } @else if (countryNotFound()) {
+      <!-- STATE: Country not found -->
+      <section
+        class="form-card rounded-12 p-24 w-100 d-flex flex-column align-center justify-center gap-8 text-center"
+        role="status"
+      >
+        <mat-icon class="form-state-icon text-secondary" aria-hidden="true" svgIcon="call" />
+        <p class="heading-extra-small m-0" i18n>Country not found</p>
+        <p class="body-medium text-secondary m-0" i18n>
+          The requested country could not be found. It may have been removed.
+        </p>
+      </section>
+    } @else if (showForm()) {
+      <!-- Form: Country -->
+      <mat-card class="form-card w-100">
+        <mat-card-header class="mb-16">
+          <mat-card-title>
+            <h2 class="heading-extra-small m-0">
+              @if (isEditMode()) {
+                <span i18n>Country details</span>
+              } @else {
+                <span i18n>New country details</span>
+              }
+            </h2>
+          </mat-card-title>
+          <mat-card-subtitle class="body-medium text-secondary mt-8">
+            <span i18n
+              >Used for the country code list and to check the length of phone numbers.</span
+            >
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="mb-24">
+            <app-banner #formBanner>
+              <div ngProjectAs="banner-content">{{ bannerMessage }}</div>
+            </app-banner>
+          </div>
+
+          <form class="d-flex flex-column gap-24" [formGroup]="countryForm" (ngSubmit)="onSubmit()">
+            <!-- TEXT FIELD: Country name -->
+            <mat-form-field subscriptSizing="dynamic" class="w-100">
+              <mat-label i18n>Country name</mat-label>
+              <input
+                matInput
+                formControlName="name"
+                type="text"
+                autocomplete="off"
+                placeholder="e.g. India"
+                i18n-placeholder
+              />
+              <mat-hint align="end"
+                >{{ countryForm.controls.name.value.length | number }} /
+                {{ nameMaxLength | number }}</mat-hint
+              >
+              @if (
+                countryForm.controls.name.hasError('required') ||
+                countryForm.controls.name.hasError('pattern')
+              ) {
+                <mat-error i18n>Country name is required</mat-error>
+              } @else if (countryForm.controls.name.hasError('maxlength')) {
+                <mat-error i18n>Country name must be at most 100 characters</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="d-flex wrap align-flex-start gap-16">
+              <!-- TEXT FIELD: ISO code -->
+              <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+                <mat-label i18n>ISO code</mat-label>
+                <input
+                  matInput
+                  formControlName="isoCode"
+                  type="text"
+                  maxlength="2"
+                  autocomplete="off"
+                  placeholder="e.g. IN"
+                  i18n-placeholder
+                  [readonly]="areCodesLocked()"
+                  (input)="uppercaseIsoCode()"
+                />
+                @if (areCodesLocked()) {
+                  <mat-hint i18n>Can't be changed while contact numbers use this country</mat-hint>
+                } @else {
+                  <mat-hint i18n>Two-letter ISO 3166-1 code.</mat-hint>
+                }
+                @if (countryForm.controls.isoCode.hasError('required')) {
+                  <mat-error i18n>ISO code is required</mat-error>
+                } @else if (countryForm.controls.isoCode.hasError('pattern')) {
+                  <mat-error i18n>ISO code must be exactly 2 letters</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- TEXT FIELD: Dial code -->
+              <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+                <mat-label i18n>Dial code</mat-label>
+                <span matTextPrefix>+</span>
+                <input
+                  matInput
+                  formControlName="dialCode"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="3"
+                  autocomplete="off"
+                  placeholder="e.g. 91"
+                  i18n-placeholder
+                  [readonly]="areCodesLocked()"
+                />
+                @if (areCodesLocked()) {
+                  <mat-hint i18n>Can't be changed while contact numbers use this country</mat-hint>
+                }
+                @if (countryForm.controls.dialCode.hasError('required')) {
+                  <mat-error i18n>Dial code is required</mat-error>
+                } @else if (countryForm.controls.dialCode.hasError('pattern')) {
+                  <mat-error i18n
+                    >Dial code must be 1 to 3 digits and cannot start with 0</mat-error
+                  >
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="d-flex wrap align-flex-start gap-16">
+              <!-- TEXT FIELD: Minimum digits -->
+              <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+                <mat-label i18n>Minimum digits</mat-label>
+                <input
+                  matInput
+                  formControlName="minDigits"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  autocomplete="off"
+                  placeholder="e.g. 10"
+                  i18n-placeholder
+                />
+                <mat-hint i18n>Without the dial code.</mat-hint>
+                @if (countryForm.controls.minDigits.hasError('required')) {
+                  <mat-error i18n>Minimum digits is required</mat-error>
+                } @else if (countryForm.controls.minDigits.hasError('pattern')) {
+                  <mat-error i18n>Minimum digits must be a whole number from 1 to 15</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- TEXT FIELD: Maximum digits -->
+              <mat-form-field subscriptSizing="dynamic" class="form-field-flex">
+                <mat-label i18n>Maximum digits</mat-label>
+                <input
+                  matInput
+                  formControlName="maxDigits"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  autocomplete="off"
+                  placeholder="e.g. 10"
+                  i18n-placeholder
+                />
+                <mat-hint i18n>Without the dial code.</mat-hint>
+                @if (countryForm.controls.maxDigits.hasError('required')) {
+                  <mat-error i18n>Maximum digits is required</mat-error>
+                } @else if (countryForm.controls.maxDigits.hasError('pattern')) {
+                  <mat-error i18n>Maximum digits must be a whole number from 1 to 15</mat-error>
+                } @else if (countryForm.controls.maxDigits.hasError('belowMinimum')) {
+                  <mat-error i18n>Maximum digits can't be less than the minimum</mat-error>
+                } @else if (countryForm.controls.maxDigits.hasError('tooLongWithDialCode')) {
+                  <mat-error i18n
+                    >Dial code and number can have at most 15 digits together</mat-error
+                  >
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- BUTTON: Save country -->
+            <div class="form-actions">
+              <button
+                matButton="filled"
+                type="submit"
+                [disabled]="!countryForm.valid || isSubmitting()"
+              >
+                <span>{{ submitLabel() }}</span>
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>

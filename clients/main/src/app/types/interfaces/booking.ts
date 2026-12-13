@@ -1,6 +1,6 @@
 import { UserType } from '../enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../enums/booking';
-import { AddressInput } from './common';
+import { AddressInput, ContactNumber, ContactNumberRequest } from './common';
 import { CurrencyUnitOption } from './currency-unit';
 import { PaginatedResponse } from './pagination';
 import { OrganizationReference } from './room-amenity';
@@ -36,7 +36,7 @@ export interface BookingGuestInput {
   gender: Gender;
   /** ISO date, e.g. "1990-05-17". */
   dateOfBirth: string;
-  phone: string | null;
+  contactNumber: ContactNumber | null;
   email: string | null;
   idProofType: IdProofType | null;
   idProofNumber: string | null;
@@ -56,7 +56,7 @@ export interface BookingPrimaryGuestSummary {
   guid: string;
   firstName: string;
   lastName: string;
-  phone: string | null;
+  contactNumber: ContactNumber | null;
   idProofType: IdProofType | null;
   idProofNumber: string | null;
 }
@@ -100,14 +100,19 @@ export interface BookingDetail extends BookingSummary {
   secondaryGuests: BookingGuest[];
 }
 
+/** A guest as sent on save: the contact number names its country by GUID. */
+export interface BookingGuestRequest extends Omit<BookingGuestInput, 'contactNumber'> {
+  contactNumber: ContactNumberRequest | null;
+}
+
 /** Stay fields shared by the create and update requests. */
 export interface BookingStayRequest {
   roomGuid: string;
   checkInDate: string;
   checkOutDate: string;
   notes: string | null;
-  primaryGuest: BookingGuestInput;
-  secondaryGuests: BookingGuestInput[];
+  primaryGuest: BookingGuestRequest;
+  secondaryGuests: BookingGuestRequest[];
 }
 
 export interface BookingCreateRequest extends BookingStayRequest {

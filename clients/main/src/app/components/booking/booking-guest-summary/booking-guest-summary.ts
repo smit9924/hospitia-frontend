@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { getGenderLabel, getIdProofTypeLabel } from '../../../data/booking-options';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
 import { formatAddress } from '../../../utils/address';
+import { formatContactNumber } from '../../../utils/contact-number';
 import { ageOn, todayIsoDate } from '../../../utils/iso-date';
 
 /**
@@ -27,7 +28,7 @@ export class BookingGuestSummary {
     return [
       getGenderLabel(guest.gender),
       $localize`${ageOn(guest.dateOfBirth, todayIsoDate())} years`,
-      guest.phone,
+      guest.contactNumber && formatContactNumber(guest.contactNumber),
       guest.email,
     ].filter((detail): detail is string => !!detail);
   });

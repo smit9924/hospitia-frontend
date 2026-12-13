@@ -109,4 +109,13 @@ export const apiRoutes = {
     options: `${apiBaseUrls.booking}/currency-unit/options`,
     get: `${apiBaseUrls.booking}/currency-unit/detail`,
   },
+
+  country: {
+    create: `${apiBaseUrls.booking}/country/create`,
+    update: `${apiBaseUrls.booking}/country/update`,
+    delete: `${apiBaseUrls.booking}/country/delete`,
+    list: `${apiBaseUrls.booking}/country`,
+    options: `${apiBaseUrls.booking}/country/options`,
+    get: `${apiBaseUrls.booking}/country/detail`,
+  },
 } as const;

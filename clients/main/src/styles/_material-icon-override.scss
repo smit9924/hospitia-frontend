@@ -1,0 +1,20 @@
+// Country flags (`flag-icon-list.ts`), matched by icon name: `<code>_4_3` is 24x18 and
+// `<code>_1_1` is the default 24x24.
+mat-icon[data-mat-icon-name$='_4_3'],
+mat-icon[data-mat-icon-name$='_1_1'] {
+  flex-shrink: 0;
+  // Flags keep their own colors instead of taking the text color.
+  fill: initial;
+
+  // The edge keeps light flags (e.g. Japan) visible on a light background.
+  svg {
+    display: block;
+    box-sizing: border-box;
+    border: 1px solid var(--app-color-border-subtle);
+    border-radius: 4px;
+  }
+}
+
+mat-icon[data-mat-icon-name$='_4_3'] {
+  height: 18px;
+}

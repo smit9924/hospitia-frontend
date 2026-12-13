@@ -142,6 +142,14 @@ export const sidebarNavigationGroups: readonly SidebarNavigationGroup[] = [
         allowedRoles: [UserType.ADMIN],
         activeRoutePrefixes: ['/currency-unit'],
       },
+      {
+        label: $localize`Countries`,
+        description: $localize`Dial codes and phone number lengths.`,
+        icon: 'call',
+        route: appRoutes.countryListing,
+        allowedRoles: [UserType.ADMIN],
+        activeRoutePrefixes: ['/country'],
+      },
     ],
   },
 ];

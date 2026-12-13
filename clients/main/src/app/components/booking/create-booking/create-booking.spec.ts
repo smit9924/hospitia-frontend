@@ -38,7 +38,11 @@ const primary: BookingGuestInput = {
   lastName: 'Rao',
   gender: Gender.FEMALE,
   dateOfBirth: '1990-05-17',
-  phone: '+91 98450 12345',
+  contactNumber: {
+    guid: 'number-1',
+    number: '9845012345',
+    country: { guid: 'country-in', isoCode: 'IN', name: 'India', dialCode: '91' },
+  },
   email: null,
   idProofType: IdProofType.AADHAAR,
   idProofNumber: '123412341234',
@@ -207,7 +211,10 @@ describe('CreateBooking', () => {
       checkInDate: checkIn,
       checkOutDate: checkOut,
       notes: null,
-      primaryGuest: primary,
+      primaryGuest: {
+        ...primary,
+        contactNumber: { countryGuid: 'country-in', number: '9845012345' },
+      },
       secondaryGuests: [],
     });
     expect(navigate).toHaveBeenCalledWith(['/booking/details'], {
@@ -241,6 +248,25 @@ describe('CreateBooking', () => {
       'Room 201 is already booked for part of these dates. Choose another room.',
     );
     expect(banner).not.toContain('Server message');
+  });
+
+  it.each([
+    [ErrorCodes.COUNTRY_NOT_FOUND, 404, 'is no longer available'],
+    [ErrorCodes.CONTACT_NUMBER_INVALID_LENGTH, 400, "doesn't have the right number of digits"],
+  ])('explains contact number error %s and keeps the guests', async (errorCode, status, text) => {
+    bookingService.create.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status, error: { errorCode } })),
+    );
+    await render(UserType.OWNER);
+    await chooseDates(checkIn, checkOut);
+    form().controls.roomGuid.setValue('room-201');
+    component['primaryGuest'].set(primary);
+
+    component['onSubmit']();
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-banner')?.textContent).toContain(text);
+    expect(component['primaryGuest']()).toEqual(primary);
   });
 
   it('asks for the missing ID proof of a guest aged 5 or over', async () => {
