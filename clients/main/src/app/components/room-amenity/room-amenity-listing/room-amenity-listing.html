@@ -98,7 +98,7 @@
               <ng-container matColumnDef="name">
                 <th
                   *matHeaderCellDef
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-header-cell
                   mat-sort-header
                   i18n
@@ -107,7 +107,7 @@
                 </th>
                 <td
                   *matCellDef="let roomAmenity"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Name"
                   i18n-data-label
@@ -160,21 +160,21 @@
                   i18n-data-label
                 >
                   @if (roomAmenity.isDefault) {
-                    <span class="status-chip status-chip--primary" i18n>Default</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--primary" i18n>Default</span>
                   } @else {
-                    <span class="status-chip status-chip--secondary" i18n>Custom</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--secondary" i18n>Custom</span>
                   }
                 </td>
               </ng-container>
 
               <!-- TABLE COLUMN: Organization (admin) -->
               <ng-container matColumnDef="organization">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   Organization
                 </th>
                 <td
                   *matCellDef="let roomAmenity"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Organization"
                   i18n-data-label

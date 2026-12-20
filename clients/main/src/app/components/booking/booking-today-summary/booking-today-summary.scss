@@ -1,8 +1,3 @@
-.dashboard-today-title {
-  font: var(--mat-sys-title-large);
-  font-weight: 700;
-}
-
 .booking-today-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -41,8 +36,6 @@
 }
 
 .booking-today-count {
-  font: var(--mat-sys-headline-small);
-  font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }

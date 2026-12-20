@@ -1,6 +1,6 @@
 <!-- Section: Today -->
 <section class="d-flex flex-column gap-16" aria-labelledby="booking-today-heading">
-  <h2 id="booking-today-heading" class="dashboard-today-title m-0" i18n>Today</h2>
+  <h2 id="booking-today-heading" class="heading-extra-small font-weight-bold m-0" i18n>Today</h2>
   @if (hasLoadError()) {
     <p class="body-medium text-secondary m-0" role="status" i18n>
       Today's bookings could not be loaded.
@@ -20,7 +20,7 @@
               <mat-icon [svgIcon]="tile.icon" />
             </span>
             <span class="d-flex flex-column">
-              <span class="booking-today-count">{{ summary() ? tile.count : '–' }}</span>
+              <span class="booking-today-count heading-small font-weight-extra-bold">{{ summary() ? tile.count : '–' }}</span>
               <span class="body-medium font-weight-bold">{{ tile.label }}</span>
               <span class="body-small text-secondary">{{ tile.description }}</span>
             </span>

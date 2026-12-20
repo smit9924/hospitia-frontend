@@ -106,8 +106,6 @@
   border-radius: 9px;
   background-color: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
-  font: var(--mat-sys-label-large);
-  font-weight: 700;
 }
 
 .app-sidebar-organization-text {
@@ -119,11 +117,6 @@
 .app-sidebar-organization-label {
   font: var(--mat-sys-label-small);
   color: var(--mat-sys-on-surface-variant);
-}
-
-.app-sidebar-organization-name {
-  font: var(--mat-sys-label-large);
-  font-weight: 700;
 }
 
 .app-sidebar-navigation {
@@ -146,8 +139,6 @@
 
 .app-sidebar-group-label {
   padding: 0 12px 4px;
-  font: var(--mat-sys-label-small);
-  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--mat-sys-on-surface-variant);
@@ -162,8 +153,6 @@
   padding: 8px 12px;
   border-radius: 10px;
   color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-label-large);
-  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 
@@ -266,8 +255,6 @@
   border-radius: 50%;
   background-color: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
-  font: var(--mat-sys-label-large);
-  font-weight: 700;
 }
 
 .app-top-bar-menu-header {

@@ -90,7 +90,7 @@
               <ng-container matColumnDef="roomNumber">
                 <th
                   *matHeaderCellDef
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-header-cell
                   mat-sort-header
                   i18n
@@ -99,7 +99,7 @@
                 </th>
                 <td
                   *matCellDef="let room"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Room no."
                   i18n-data-label
@@ -164,7 +164,7 @@
                   data-label="Status"
                   i18n-data-label
                 >
-                  <span class="status-chip" [class]="statusOption(room.status).chipClass">
+                  <span class="body-small font-weight-medium status-chip" [class]="statusOption(room.status).chipClass">
                     {{ statusOption(room.status).label }}
                   </span>
                 </td>

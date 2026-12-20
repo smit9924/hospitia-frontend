@@ -90,7 +90,7 @@
               <ng-container matColumnDef="name">
                 <th
                   *matHeaderCellDef
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-header-cell
                   mat-sort-header
                   i18n
@@ -99,7 +99,7 @@
                 </th>
                 <td
                   *matCellDef="let roomType"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Name"
                   i18n-data-label
@@ -183,12 +183,12 @@
 
               <!-- TABLE COLUMN: Organization (admin) -->
               <ng-container matColumnDef="organization">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   Organization
                 </th>
                 <td
                   *matCellDef="let roomType"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Organization"
                   i18n-data-label

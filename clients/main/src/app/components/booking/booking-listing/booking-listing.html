@@ -127,12 +127,12 @@
             >
               <!-- TABLE COLUMN: Booking (reference and room) -->
               <ng-container matColumnDef="reference">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   Booking
                 </th>
                 <td
                   *matCellDef="let booking"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Booking"
                   i18n-data-label
@@ -233,7 +233,7 @@
                   data-label="Status"
                   i18n-data-label
                 >
-                  <span class="status-chip" [class]="statusOption(booking.status).chipClass">
+                  <span class="body-small font-weight-medium status-chip" [class]="statusOption(booking.status).chipClass">
                     {{ statusOption(booking.status).label }}
                   </span>
                 </td>

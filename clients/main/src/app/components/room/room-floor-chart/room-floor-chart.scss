@@ -22,11 +22,6 @@
   padding: 20px;
 }
 
-.room-floor-chart-title {
-  font: var(--mat-sys-title-large);
-  font-weight: 700;
-}
-
 .room-floor-chart-filter {
   width: 240px;
   max-width: 100%;
@@ -66,8 +61,6 @@
 }
 
 .status-count-value {
-  font: var(--mat-sys-headline-small);
-  font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -76,7 +69,6 @@
   position: absolute;
   top: 10px;
   right: 12px;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
@@ -137,8 +129,6 @@
 }
 
 .room-floor-label {
-  font: var(--mat-sys-title-medium);
-  font-weight: 800;
   letter-spacing: -0.01em;
 }
 
@@ -160,7 +150,6 @@
   border-radius: 999px;
   background-color: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
-  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -211,8 +200,6 @@
 }
 
 .room-tile-number {
-  font: var(--mat-sys-title-medium);
-  font-weight: 800;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,8 +223,6 @@
   border-radius: 999px;
   background-color: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
-  font: var(--mat-sys-label-small);
-  font-weight: 700;
   white-space: nowrap;
 
   mat-icon {

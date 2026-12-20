@@ -28,13 +28,13 @@
       [matTooltip]="organization.name"
       [matTooltipDisabled]="!sidebarService.showsIconRail()"
     >
-      <span class="app-sidebar-organization-avatar" aria-hidden="true">{{
+      <span class="app-sidebar-organization-avatar body-medium font-weight-bold" aria-hidden="true">{{
         activeOrganizationInitials()
       }}</span>
       <span class="app-sidebar-organization-text">
         <span class="app-sidebar-organization-label" i18n>Organization</span>
         <span
-          class="app-sidebar-organization-name clamp-1"
+          class="app-sidebar-organization-name body-medium font-weight-bold clamp-1"
           [customMatTooltip]="organization.name"
           [tooltipOnlyOnEllipsis]="true"
           >{{ organization.name }}</span
@@ -48,7 +48,7 @@
     @for (group of sidebarNavigationService.navigationGroups(); track group.label) {
       <div>
         <!-- TEXT: Group label -->
-        <div class="app-sidebar-group-label" [id]="'sidebar-group-' + $index">
+        <div class="app-sidebar-group-label body-small font-weight-bold" [id]="'sidebar-group-' + $index">
           {{ group.label }}
         </div>
         <ul class="app-sidebar-group" [attr.aria-labelledby]="'sidebar-group-' + $index">
@@ -56,7 +56,7 @@
             <li>
               <!-- LINK: Sidebar page -->
               <a
-                class="app-sidebar-link"
+                class="app-sidebar-link body-medium font-weight-semi-bold"
                 matTooltipPosition="right"
                 [class.app-sidebar-link--active]="link.isActive"
                 [attr.aria-current]="link.isActive ? 'page' : null"
@@ -81,7 +81,7 @@
       <li>
         <!-- LINK: Sidebar footer page -->
         <a
-          class="app-sidebar-link"
+          class="app-sidebar-link body-medium font-weight-semi-bold"
           matTooltipPosition="right"
           [class.app-sidebar-link--active]="link.isActive"
           [attr.aria-current]="link.isActive ? 'page' : null"

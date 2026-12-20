@@ -6,7 +6,7 @@
   <!-- Section: Chart header -->
   <header class="room-floor-chart-header d-flex wrap align-flex-start justify-space-between gap-16">
     <div class="d-flex flex-column gap-4">
-      <h2 id="room-floor-chart-title" class="room-floor-chart-title m-0" i18n>Rooms by floor</h2>
+      <h2 id="room-floor-chart-title" class="heading-extra-small font-weight-bold m-0" i18n>Rooms by floor</h2>
       <p class="body-medium text-secondary m-0" i18n>
         Live status of every room. Select a room to change its status.
       </p>
@@ -68,11 +68,11 @@
               <mat-icon [svgIcon]="count.icon" />
             </span>
             <span class="d-flex flex-column">
-              <span class="status-count-value">{{ count.count }}</span>
+              <span class="status-count-value heading-small font-weight-extra-bold">{{ count.count }}</span>
               <span class="body-small">{{ count.label }}</span>
             </span>
             @if (!$first) {
-              <span class="status-count-percent body-small">{{ count.percent }}%</span>
+              <span class="status-count-percent body-small font-weight-bold">{{ count.percent }}%</span>
             }
           </li>
         }
@@ -107,7 +107,7 @@
               class="room-ground-line position-relative d-flex align-center justify-center"
               role="separator"
             >
-              <span class="room-ground-line-label position-relative body-small" i18n
+              <span class="room-ground-line-label position-relative body-small font-weight-bold" i18n
                 >Ground level</span
               >
             </div>
@@ -115,7 +115,7 @@
           <div class="room-floor-row" [class.room-floor-row--basement]="row.floor < 0">
             <!-- TEXT: Floor label -->
             <div class="room-floor-rail d-flex">
-              <span class="room-floor-label">{{ row.label }}</span>
+              <span class="room-floor-label body-large font-weight-extra-bold">{{ row.label }}</span>
               <span class="body-small text-secondary" i18n
                 >{{ row.availableCount }}/{{ row.rooms.length }} available</span
               >
@@ -139,7 +139,7 @@
                     [matTooltip]="tileTooltip(room)"
                     (click)="openRoom(room)"
                   >
-                    <span class="room-tile-number">{{ room.roomNumber }}</span>
+                    <span class="room-tile-number body-large font-weight-extra-bold">{{ room.roomNumber }}</span>
                     <mat-icon
                       class="room-tile-icon"
                       aria-hidden="true"
@@ -148,7 +148,7 @@
                     <span class="room-tile-type">{{ room.roomType.name }}</span>
                     @if (occupancyLabel(room); as occupancy) {
                       <!-- TEXT: Occupancy today -->
-                      <span class="room-tile-occupancy" aria-hidden="true">
+                      <span class="room-tile-occupancy body-small font-weight-bold" aria-hidden="true">
                         <mat-icon svgIcon="bed" />
                         <span>{{ occupancy }}</span>
                       </span>
@@ -181,7 +181,7 @@
         </li>
       }
       <li class="room-status-legend-item d-flex align-center gap-8">
-        <span class="room-tile-occupancy" aria-hidden="true">
+        <span class="room-tile-occupancy body-small font-weight-bold" aria-hidden="true">
           <mat-icon svgIcon="bed" />
         </span>
         <span class="body-small" i18n>Occupied today</span>

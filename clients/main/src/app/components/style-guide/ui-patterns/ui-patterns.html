@@ -42,11 +42,11 @@
         Sidebar links <code class="body-small">.app-sidebar-link</code>
       </h3>
       <div class="ui-pattern-sidebar-preview surface-card p-16 d-flex flex-column gap-4">
-        <div class="app-sidebar-group-label">Property</div>
-        <span class="app-sidebar-link app-sidebar-link--active"
+        <div class="app-sidebar-group-label body-small font-weight-bold">Property</div>
+        <span class="app-sidebar-link app-sidebar-link--active body-medium font-weight-semi-bold"
           ><mat-icon svgIcon="bed" aria-hidden="true" />Room types (current)</span
         >
-        <span class="app-sidebar-link"
+        <span class="app-sidebar-link body-medium font-weight-semi-bold"
           ><mat-icon svgIcon="roomService" aria-hidden="true" />Room amenities</span
         >
       </div>
@@ -65,10 +65,10 @@
           <div class="listing-table-scroll w-100 overflow-x-auto">
             <table class="listing-table w-100" mat-table [dataSource]="exampleRoomTypes">
               <ng-container matColumnDef="name">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell>Name</th>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell>Name</th>
                 <td
                   *matCellDef="let row"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Name"
                 >
@@ -112,9 +112,9 @@
                   data-label="Status"
                 >
                   @if (row.isBookable) {
-                    <span class="status-chip status-chip--active">Bookable</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--active">Bookable</span>
                   } @else {
-                    <span class="status-chip status-chip--inactive">No rooms yet</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--inactive">No rooms yet</span>
                   }
                 </td>
               </ng-container>

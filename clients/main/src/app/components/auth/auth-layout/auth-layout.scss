@@ -57,8 +57,6 @@
 
 // Logo mark + product name (live text, so it stays readable on any background).
 .auth-logo-name {
-  font: var(--mat-sys-headline-small);
-  font-weight: 800;
   letter-spacing: 0.02em;
 }
 
@@ -67,15 +65,11 @@
 }
 
 .auth-brand-eyebrow {
-  font: var(--mat-sys-label-large);
-  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .auth-brand-headline {
-  font: var(--mat-sys-headline-medium);
-  font-weight: 800;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -121,11 +115,6 @@
 .auth-compact-logo {
   display: none;
   color: var(--mat-sys-on-surface);
-
-  .auth-logo-name {
-    font: var(--mat-sys-title-large);
-    font-weight: 800;
-  }
 }
 
 /* ---- Short wide screens: tighter brand panel ---- */

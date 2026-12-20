@@ -68,7 +68,7 @@
               <ng-container matColumnDef="name">
                 <th
                   *matHeaderCellDef
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-header-cell
                   mat-sort-header
                   i18n
@@ -77,7 +77,7 @@
                 </th>
                 <td
                   *matCellDef="let organization"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Name"
                   i18n-data-label
@@ -96,12 +96,12 @@
 
               <!-- TABLE COLUMN: Organization type -->
               <ng-container matColumnDef="organizationTypeName">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   Organization Type
                 </th>
                 <td
                   *matCellDef="let organization"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Organization Type"
                   i18n-data-label
@@ -134,12 +134,12 @@
 
               <!-- TABLE COLUMN: City -->
               <ng-container matColumnDef="city">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   City
                 </th>
                 <td
                   *matCellDef="let organization"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="City"
                   i18n-data-label
@@ -150,12 +150,12 @@
 
               <!-- TABLE COLUMN: State -->
               <ng-container matColumnDef="state">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   State
                 </th>
                 <td
                   *matCellDef="let organization"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="State"
                   i18n-data-label
@@ -166,12 +166,12 @@
 
               <!-- TABLE COLUMN: Country -->
               <ng-container matColumnDef="country">
-                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                <th *matHeaderCellDef class="listing-col listing-col-name font-weight-semi-bold" mat-header-cell i18n>
                   Country
                 </th>
                 <td
                   *matCellDef="let organization"
-                  class="listing-col listing-col-name"
+                  class="listing-col listing-col-name font-weight-semi-bold"
                   mat-cell
                   data-label="Country"
                   i18n-data-label
@@ -199,9 +199,9 @@
                   i18n-data-label
                 >
                   @if (organization.isActive) {
-                    <span class="status-chip status-chip--active" i18n>Active</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--active" i18n>Active</span>
                   } @else {
-                    <span class="status-chip status-chip--inactive" i18n>Inactive</span>
+                    <span class="body-small font-weight-medium status-chip status-chip--inactive" i18n>Inactive</span>
                   }
                 </td>
               </ng-container>

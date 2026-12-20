@@ -40,7 +40,7 @@
       [matMenuTriggerFor]="profileMenu"
     >
       @if (userInitials()) {
-        <span class="app-top-bar-avatar" aria-hidden="true">{{ userInitials() }}</span>
+        <span class="app-top-bar-avatar body-medium font-weight-bold" aria-hidden="true">{{ userInitials() }}</span>
       } @else {
         <mat-icon aria-hidden="true" svgIcon="accountCircle" />
       }
