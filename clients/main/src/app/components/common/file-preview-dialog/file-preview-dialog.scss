@@ -1,0 +1,19 @@
+// The preview keeps a steady height so switching files or zooming doesn't resize the dialog.
+.preview-viewport {
+  height: min(65vh, 640px);
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+// Fits the width at 100 % zoom; larger zooms scroll inside the viewport.
+.preview-image {
+  display: block;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.preview-pdf-page {
+  display: block;
+  margin: 0 auto;
+  background: var(--mat-sys-surface);
+}

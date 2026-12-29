@@ -2,6 +2,38 @@ import { FlagIconList } from './flag-icon-list';
 
 export const IconList = [
   {
+    name: 'upload',
+    src: 'assets/icons/upload.svg',
+  },
+  {
+    name: 'download',
+    src: 'assets/icons/download.svg',
+  },
+  {
+    name: 'zoomIn',
+    src: 'assets/icons/zoom-in.svg',
+  },
+  {
+    name: 'zoomOut',
+    src: 'assets/icons/zoom-out.svg',
+  },
+  {
+    name: 'image',
+    src: 'assets/icons/image.svg',
+  },
+  {
+    name: 'document',
+    src: 'assets/icons/document.svg',
+  },
+  {
+    name: 'switchCamera',
+    src: 'assets/icons/switch-camera.svg',
+  },
+  {
+    name: 'retake',
+    src: 'assets/icons/retake.svg',
+  },
+  {
     name: 'visibility',
     src: 'assets/icons/visibility.svg',
   },
