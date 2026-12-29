@@ -1,5 +1,6 @@
 import { UserType } from '../enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../enums/booking';
+import { GuestMediaType } from '../enums/media';
 import { AddressInput, ContactNumber, ContactNumberRequest } from './common';
 import { CurrencyUnitOption } from './currency-unit';
 import { PaginatedResponse } from './pagination';
@@ -46,9 +47,25 @@ export interface BookingGuestInput {
   addressSameAsPrimary: boolean;
 }
 
+/**
+ * A guest's current photo or ID image. The file is read through the media
+ * content endpoint by `guid`; there is never a URL.
+ */
+export interface GuestMedia {
+  guid: string;
+  mediaType: GuestMediaType;
+  originalFileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+  uploadedBy: UserReference | null;
+}
+
 /** A saved guest; `idProofNumber` is masked except in the booking details. */
 export interface BookingGuest extends BookingGuestInput {
   guid: string;
+  /** Current photo and ID images; filled in the booking details only. */
+  media?: GuestMedia[];
 }
 
 /** The primary guest as shown in the listing (ID number masked). */
@@ -183,4 +200,23 @@ export interface RoomOccupancy {
   checkOutDate: string;
   isArriving: boolean;
   isDeparting: boolean;
+}
+
+/** An uploaded file to link to a guest as their photo, ID front or ID back. */
+export interface GuestMediaInput {
+  guestGuid: string;
+  mediaType: GuestMediaType;
+  mediaGuid: string;
+}
+
+/** Checks in the booking identified by `guid` with the guests' photos and ID images. */
+export interface BookingCheckInRequest {
+  guid: string;
+  media: GuestMediaInput[];
+}
+
+/** Replaces (or adds) a guest's photo, ID front or ID back while the booking is checked in. */
+export interface GuestMediaReplaceRequest extends GuestMediaInput {
+  /** The booking's GUID. */
+  guid: string;
 }

@@ -163,7 +163,7 @@ export class BookingListing implements OnInit {
   }
 
   protected checkIn(booking: BookingListItem): void {
-    this.reloadAfter(this.bookingActions.checkIn(booking));
+    this.bookingActions.openCheckIn(booking);
   }
 
   protected checkOut(booking: BookingListItem): void {

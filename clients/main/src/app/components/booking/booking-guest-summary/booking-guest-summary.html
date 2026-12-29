@@ -5,7 +5,9 @@
     <p class="body-large font-weight-bold m-0 d-flex wrap align-center gap-8">
       <span class="wb-break-word">{{ fullName() }}</span>
       @if (isPrimary()) {
-        <span class="body-small font-weight-medium status-chip status-chip--primary" i18n>Primary</span>
+        <span class="body-small font-weight-medium status-chip status-chip--primary" i18n
+          >Primary</span
+        >
       }
     </p>
     <!-- TEXT: Guest details -->
@@ -18,6 +20,7 @@
     }
     <!-- TEXT: Address -->
     <p class="body-small text-secondary m-0 wb-break-word">{{ address() }}</p>
+    <ng-content select="[guestMedia]" />
   </div>
 
   <!-- Section: Guest actions -->

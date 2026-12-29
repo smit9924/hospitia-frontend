@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { appRoutes } from '../../data/app-routes';
 import { GenericSnackbarType } from '../../types/enums/common';
 import { ErrorCodes } from '../../types/enums/error-codes';
 import { GenericSnackbarConfig } from '../../types/models/common/generic-snackbar/generic-snackbar-config';
@@ -13,7 +15,8 @@ import { BookingActionResult, BookingActions } from './booking-actions';
 
 describe('BookingActions', () => {
   let actions: BookingActions;
-  const bookingService = { checkIn: vi.fn(), checkOut: vi.fn(), cancel: vi.fn() };
+  const bookingService = { checkOut: vi.fn(), cancel: vi.fn() };
+  const router = { navigate: vi.fn() };
   const snackbarService = { open: vi.fn() };
   const dialogService = { openConfirmDialog: vi.fn() };
   const matDialog = { open: vi.fn() };
@@ -38,25 +41,19 @@ describe('BookingActions', () => {
         { provide: Snackbar, useValue: snackbarService },
         { provide: Dialog, useValue: dialogService },
         { provide: MatDialog, useValue: matDialog },
+        { provide: Router, useValue: router },
       ],
     });
     actions = TestBed.inject(BookingActions);
   });
 
-  it('checks in after confirmation and reports success', () => {
-    confirmWith(true);
-    bookingService.checkIn.mockReturnValue(of(updated));
+  it('opens the check-in page, where photos and ID images are captured', () => {
+    actions.openCheckIn(target);
 
-    expect(results(actions.checkIn(target))).toEqual([updated]);
-    expect(bookingService.checkIn).toHaveBeenCalledWith('b1');
-    expect(lastSnackbar().text).toBe('Guests checked in for BK-2026-000001.');
-  });
-
-  it('does nothing when the confirmation is dismissed', () => {
-    confirmWith(false);
-
-    expect(results(actions.checkIn(target))).toEqual([]);
-    expect(bookingService.checkIn).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith([appRoutes.bookingCheckIn], {
+      queryParams: { guid: 'b1' },
+    });
+    expect(dialogService.openConfirmDialog).not.toHaveBeenCalled();
   });
 
   const refusal = (errorCode: ErrorCodes) =>
@@ -70,23 +67,17 @@ describe('BookingActions', () => {
 
   it('explains a refused action in its own words and emits null', () => {
     confirmWith(true);
-    bookingService.checkIn.mockReturnValue(refusal(ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION));
+    bookingService.checkOut.mockReturnValue(refusal(ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION));
 
-    expect(results(actions.checkIn(target))).toEqual([null]);
+    expect(results(actions.checkOut(target))).toEqual([null]);
     expect(lastSnackbar().text).toBe(
-      "Booking BK-2026-000001 can't be checked in. Only a confirmed booking can be checked in.",
+      "Booking BK-2026-000001 can't be checked out. Only a checked-in booking can be checked out.",
     );
     expect(lastSnackbar().type).toBe(GenericSnackbarType.ERROR);
   });
 
-  it('tells apart an early check-in from an early check-out', () => {
+  it('explains an early check-out', () => {
     confirmWith(true);
-    bookingService.checkIn.mockReturnValue(refusal(ErrorCodes.BOOKING_CHECK_IN_TOO_EARLY));
-    results(actions.checkIn(target));
-    expect(lastSnackbar().text).toBe(
-      'Guests of booking BK-2026-000001 can check in from the check-in date.',
-    );
-
     bookingService.checkOut.mockReturnValue(refusal(ErrorCodes.BOOKING_CHECK_OUT_TOO_EARLY));
     results(actions.checkOut(target));
     expect(lastSnackbar().text).toBe(

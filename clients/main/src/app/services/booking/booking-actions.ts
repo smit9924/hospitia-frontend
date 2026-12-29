@@ -1,12 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { catchError, filter, map, Observable, of, switchMap, tap } from 'rxjs';
 import {
   BookingCancelDialog,
   BookingCancelDialogData,
   BookingCancelDialogResult,
 } from '../../components/booking/booking-cancel-dialog/booking-cancel-dialog';
+import { appRoutes } from '../../data/app-routes';
 import { GenericSnackbarDuration, GenericSnackbarType } from '../../types/enums/common';
 import { ErrorCodes } from '../../types/enums/error-codes';
 import { BookingDetail } from '../../types/interfaces/booking';
@@ -33,9 +35,10 @@ export interface BookingActionTarget {
 export type BookingActionResult = BookingDetail | null;
 
 /**
- * Check-in, check-out and cancel flows shared by the booking listing and
- * details: confirm with the user, call the API, then report the outcome in
- * a snackbar.
+ * Booking lifecycle actions shared by the booking listing and details.
+ * Check-in opens the check-in page (guest photos and ID images are captured
+ * there); check-out and cancel confirm with the user, call the API, then
+ * report the outcome in a snackbar.
  */
 @Injectable({
   providedIn: 'root',
@@ -45,19 +48,11 @@ export class BookingActions {
   private readonly dialogService = inject(Dialog);
   private readonly matDialog = inject(MatDialog);
   private readonly snackbarService = inject(Snackbar);
+  private readonly router = inject(Router);
 
-  checkIn(booking: BookingActionTarget): Observable<BookingActionResult> {
-    return this.confirm(
-      $localize`Check in guests`,
-      $localize`Check in the guests of booking ${booking.reference}?`,
-    ).pipe(
-      switchMap(() => this.bookingService.checkIn(booking.guid)),
-      this.reportOutcome(
-        booking,
-        $localize`Guests checked in for ${booking.reference}.`,
-        $localize`Booking ${booking.reference} can't be checked in. Only a confirmed booking can be checked in.`,
-      ),
-    );
+  /** Opens the check-in page, where staff capture the guests' photos and ID images. */
+  openCheckIn(booking: BookingActionTarget): void {
+    void this.router.navigate([appRoutes.bookingCheckIn], { queryParams: { guid: booking.guid } });
   }
 
   checkOut(booking: BookingActionTarget): Observable<BookingActionResult> {
@@ -140,8 +135,6 @@ export class BookingActions {
     switch (response?.errorCode) {
       case ErrorCodes.BOOKING_INVALID_STATUS_TRANSITION:
         return wrongStatusMessage;
-      case ErrorCodes.BOOKING_CHECK_IN_TOO_EARLY:
-        return $localize`Guests of booking ${booking.reference} can check in from the check-in date.`;
       case ErrorCodes.BOOKING_CHECK_OUT_TOO_EARLY:
         return $localize`Guests of booking ${booking.reference} can check out from the day after check-in.`;
       case ErrorCodes.BOOKING_NOT_FOUND:

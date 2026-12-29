@@ -526,6 +526,18 @@ export const routes: Routes = [
           showFooter: true,
         },
       },
+      {
+        // Guided check-in: guest photos and ID images (lazy: camera and upload code load on demand).
+        path: 'check-in',
+        loadComponent: () =>
+          import('./components/booking/check-in/check-in').then((module) => module.CheckIn),
+        canActivate: [permissionGuard],
+        data: {
+          requiredPermission: [UserType.ADMIN, UserType.OWNER, UserType.MANAGER],
+          showNavbar: true,
+          showFooter: true,
+        },
+      },
     ],
   },
   {
