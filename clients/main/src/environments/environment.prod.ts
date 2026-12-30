@@ -10,5 +10,9 @@ export const environment = {
   enableOwnerSignup: true,
   accountSetupMaxRetries: 10,
   accountSetupRetryIntervalSeconds: 1,
+  // Organization websites live at `<subdomain>.hospitia.in`; on such a host the
+  // public-site app starts instead of the main app (see main.ts).
+  organizationSiteHostSuffix: '.hospitia.in',
+  // Hospitia home page, linked from the public site's not-found page.
+  platformHomeUrl: 'https://hospitia.in',
 };
-

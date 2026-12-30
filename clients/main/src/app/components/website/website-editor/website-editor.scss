@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  // Exactly the window's height: the app shell's flex column must not shrink it.
+  flex: none;
+  height: 100dvh;
+}
+
+.editor-page {
+  height: 100%;
+}
+
+.editor-toolbar {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.editor-notice {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.editor-notice--error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+// GrapesJS needs a container with a real height.
+.editor-canvas {
+  min-height: 0;
+}

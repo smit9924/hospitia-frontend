@@ -12,6 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -21,12 +22,25 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, finalize, switchMap } from 'rxjs';
+import { filter, finalize, switchMap, take } from 'rxjs';
 import { Banner } from '../../common/banner/banner';
 import { MinimalHeader } from '../../common/minimal-header/minimal-header';
 import { PageHeader } from '../../common/page-header/page-header';
 import { OwnerSelectionDialog } from '../owner-selection-dialog/owner-selection-dialog';
 import { appRoutes } from '../../../data/app-routes';
+import {
+  DOMAIN_NAME_MAX_LENGTH,
+  DOMAIN_NAME_MIN_LENGTH,
+  DOMAIN_NAME_PATTERN,
+} from '../../../data/domain-name-options';
+import { subdomainAvailabilityValidator } from '../../../directives/validators/subdomain-availability/subdomain-availability';
+import { DomainName } from '../../../services/domain-name/domain-name';
+import { normalizeSubdomain, suggestSubdomain } from '../../../utils/domain-name';
+import {
+  domainNameUnavailableMessages,
+  domainNameUnavailableReason,
+} from '../../../utils/website-errors';
+import { environment } from '../../../../environments/environment';
 import { Dialog } from '../../../services/dialog';
 import { Snackbar } from '../../../services/snackbar';
 import { Organization } from '../../../services/organization/organization';
@@ -44,23 +58,10 @@ import {
   OrganizationCreateAdminRequest,
   OrganizationCreateOwnerRequest,
   OrganizationDto,
+  OrganizationForm,
 } from '../../../types/interfaces/organization';
 import { OrganizationTypeListItem } from '../../../types/interfaces/organization-type';
 import { UserListItem } from '../../../types/interfaces/users';
-
-type OrganizationForm = FormGroup<{
-  name: FormControl<string>;
-  description: FormControl<string>;
-  organizationTypeGuid: FormControl<string>;
-  isActive: FormControl<boolean>;
-  addressLine1: FormControl<string>;
-  addressLine2: FormControl<string>;
-  landmark: FormControl<string>;
-  city: FormControl<string>;
-  state: FormControl<string>;
-  country: FormControl<string>;
-  postalCode: FormControl<string>;
-}>;
 
 @Component({
   selector: 'app-create-organization',
@@ -89,12 +90,16 @@ export class CreateOrganization implements OnInit {
   private readonly dialogService = inject(Dialog);
   private readonly dialog = inject(MatDialog);
   private readonly snackbarService = inject(Snackbar);
+  private readonly domainNameService = inject(DomainName);
 
   @ViewChild('formBanner') banner!: Banner;
   private readonly onboardingHeading = viewChild<ElementRef<HTMLElement>>('onboardingHeading');
 
   protected readonly nameMaxLength = 255;
   protected readonly descriptionMaxLength = 1000;
+  protected readonly subdomainMaxLength = DOMAIN_NAME_MAX_LENGTH;
+  protected readonly siteHostSuffix = environment.organizationSiteHostSuffix;
+  protected readonly subdomainMessages = domainNameUnavailableMessages;
 
   private readonly actingAsAdmin = this.route.snapshot.data['actingAsAdmin'] === true;
   private readonly isReadOnlyRoute = this.route.snapshot.data['readOnlyRoute'] === true;
@@ -133,9 +138,16 @@ export class CreateOrganization implements OnInit {
 
   protected bannerMessage = '';
 
+  /** Saved web address of an existing organization (read-only). */
+  protected readonly savedSubdomain = signal<string | null>(null);
+  protected readonly savedWebsiteUrl = signal<string | null>(null);
+  /** Once the user types a subdomain, it is no longer suggested from the name. */
+  private subdomainEditedByUser = false;
+
   protected readonly organizationForm = this.createOrganizationForm();
 
   constructor() {
+    this.suggestSubdomainFromName();
     if (this.isOnboarding) {
       // Move focus to the page heading so screen readers announce the blocking step.
       afterNextRender(() => this.onboardingHeading()?.nativeElement.focus());
@@ -165,6 +177,18 @@ export class CreateOrganization implements OnInit {
   protected enableEditing(): void {
     this.isReadOnly.set(false);
     this.organizationForm.enable();
+    // The web address never changes after creation.
+    this.organizationForm.controls.subdomain.disable();
+  }
+
+  /** Keeps the subdomain lowercase while typing and stops suggesting it from the name. */
+  protected onSubdomainInput(event: Event): void {
+    this.subdomainEditedByUser = true;
+    const input = event.target as HTMLInputElement;
+    const lowercase = input.value.toLowerCase();
+    if (lowercase !== input.value) {
+      this.organizationForm.controls.subdomain.setValue(lowercase);
+    }
   }
 
   protected openOwnerSelection(): void {
@@ -181,6 +205,17 @@ export class CreateOrganization implements OnInit {
   }
 
   protected onSubmit(): void {
+    if (this.organizationForm.pending) {
+      // The subdomain availability check is still running; submit once it ends.
+      this.organizationForm.statusChanges
+        .pipe(
+          filter((status) => status !== 'PENDING'),
+          take(1),
+        )
+        .subscribe(() => this.onSubmit());
+      return;
+    }
+
     if (!this.organizationForm.valid) {
       this.dialogService.openOkDialog(
         $localize`Validation Failed`,
@@ -214,6 +249,16 @@ export class CreateOrganization implements OnInit {
           Validators.minLength(2),
           Validators.maxLength(this.nameMaxLength),
         ],
+      }),
+      subdomain: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(DOMAIN_NAME_MIN_LENGTH),
+          Validators.maxLength(DOMAIN_NAME_MAX_LENGTH),
+          Validators.pattern(DOMAIN_NAME_PATTERN),
+        ],
+        asyncValidators: [subdomainAvailabilityValidator(this.domainNameService)],
       }),
       description: new FormControl('', {
         nonNullable: true,
@@ -260,7 +305,23 @@ export class CreateOrganization implements OnInit {
       });
   }
 
+  /** While creating, suggests the subdomain from the name until the user types their own. */
+  private suggestSubdomainFromName(): void {
+    this.organizationForm.controls.name.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((name) => {
+        if (this.isEditMode() || this.subdomainEditedByUser) {
+          return;
+        }
+        const subdomain = this.organizationForm.controls.subdomain;
+        subdomain.setValue(suggestSubdomain(name));
+        subdomain.markAsTouched();
+      });
+  }
+
   private loadOrganization(guid: string): void {
+    // An existing organization's web address is read-only.
+    this.organizationForm.controls.subdomain.disable();
     this.isLoadingOrganization.set(true);
     this.organizationNotFound.set(false);
 
@@ -289,6 +350,8 @@ export class CreateOrganization implements OnInit {
   }
 
   private patchForm(organization: OrganizationDto): void {
+    this.savedSubdomain.set(organization.subdomain);
+    this.savedWebsiteUrl.set(organization.websiteUrl);
     this.organizationForm.patchValue({
       name: organization.name,
       description: organization.description ?? '',
@@ -386,6 +449,8 @@ export class CreateOrganization implements OnInit {
       organizationTypeGuid: raw.organizationTypeGuid,
       address: this.buildAddressInput(),
       ownerUserGuid: this.selectedOwner()?.guid ?? '',
+      // Sent only on create: the web address never changes.
+      subdomain: this.isEditMode() ? undefined : normalizeSubdomain(raw.subdomain),
       isActive: raw.isActive,
     };
   }
@@ -398,6 +463,8 @@ export class CreateOrganization implements OnInit {
       description: raw.description || null,
       organizationTypeGuid: raw.organizationTypeGuid,
       address: this.buildAddressInput(),
+      // Sent only on create: the web address never changes.
+      subdomain: this.isEditMode() ? undefined : normalizeSubdomain(raw.subdomain),
       isActive: raw.isActive,
     };
   }
@@ -421,6 +488,20 @@ export class CreateOrganization implements OnInit {
 
   private handleSubmitError(error: HttpErrorResponse): void {
     const errorRes = error.error as ApiErrorResponse<unknown>;
+
+    const subdomainProblem = domainNameUnavailableReason(error);
+    if (
+      subdomainProblem &&
+      !this.isEditMode() &&
+      error.status !== HttpStatusCode.UnprocessableEntity
+    ) {
+      // Taken by someone else since the live check, or otherwise unusable.
+      const subdomain = this.organizationForm.controls.subdomain;
+      subdomain.setErrors({ [this.subdomainErrorKey(subdomainProblem)]: true });
+      subdomain.markAsTouched();
+      this.showBanner(domainNameUnavailableMessages[subdomainProblem]);
+      return;
+    }
 
     if (error.status === HttpStatusCode.UnprocessableEntity) {
       this.showBanner(
@@ -450,6 +531,12 @@ export class CreateOrganization implements OnInit {
     }
 
     throw error;
+  }
+
+  private subdomainErrorKey(problem: 'invalid' | 'taken' | 'reserved'): string {
+    return { invalid: 'subdomainInvalid', taken: 'subdomainTaken', reserved: 'subdomainReserved' }[
+      problem
+    ];
   }
 
   private showSuccessSnackbar(text: string): void {

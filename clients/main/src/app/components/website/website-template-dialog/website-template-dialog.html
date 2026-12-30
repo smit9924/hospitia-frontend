@@ -1,0 +1,45 @@
+<!-- Dialog: Choose a starter template -->
+<h2 mat-dialog-title i18n>Choose a starting design</h2>
+
+<mat-dialog-content>
+  <div class="template-layout d-flex gap-24">
+    <!-- RADIO GROUP: Template -->
+    <mat-radio-group
+      class="template-options d-flex flex-column gap-16 shrink-0"
+      aria-label="Starting design"
+      i18n-aria-label
+      [value]="selected().id"
+      (change)="select($event.value)"
+    >
+      @for (template of templates; track template.id) {
+        <mat-radio-button class="template-option rounded-12 p-8" [value]="template.id">
+          <span class="d-flex flex-column gap-4">
+            <span class="body-large font-weight-semi-bold">{{ template.name }}</span>
+            <span class="body-small text-secondary">{{ template.description }}</span>
+          </span>
+        </mat-radio-button>
+      }
+      <p class="body-small text-secondary m-0" i18n>
+        You can change everything in the editor before publishing.
+      </p>
+    </mat-radio-group>
+
+    <!-- Section: Template preview -->
+    <div class="template-preview rounded-8 overflow-hidden grow-1">
+      <app-site-frame
+        class="h-100"
+        [siteDocument]="previewDocument()"
+        [frameTitle]="selected().name"
+      />
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- BUTTON: Cancel -->
+  <button matButton type="button" i18n [mat-dialog-close]="null">Cancel</button>
+  <!-- BUTTON: Create website -->
+  <button matButton="filled" type="button" i18n [mat-dialog-close]="selected()">
+    Create website
+  </button>
+</mat-dialog-actions>

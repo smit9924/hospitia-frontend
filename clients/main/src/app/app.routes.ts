@@ -591,6 +591,20 @@ export const routes: Routes = [
     ],
   },
   {
+    // Organization websites: overview, full-screen builder and the admin listing.
+    path: 'website',
+    loadChildren: () =>
+      import('./components/website/website.routes').then((module) => module.websiteRoutes),
+  },
+  {
+    // Organization subdomains and reserved names (admins only).
+    path: 'domain-name',
+    loadChildren: () =>
+      import('./components/domain-name/domain-name.routes').then(
+        (module) => module.domainNameRoutes,
+      ),
+  },
+  {
     path: 'error',
     children: [
       {

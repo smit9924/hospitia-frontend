@@ -1,0 +1,4 @@
+// Stylesheet of the website builder only: a separate bundle (see angular.json)
+// that the editor page adds when it opens, so other pages don't download it.
+@use 'grapesjs/dist/css/grapes.min';
+@use 'grapesjs-editor-override';

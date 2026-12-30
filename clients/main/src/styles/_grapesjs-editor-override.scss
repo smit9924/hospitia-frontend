@@ -1,0 +1,58 @@
+// GrapesJS editor panels themed with the app's Material tokens, so the
+// website builder follows the light and dark themes.
+.gjs-one-bg {
+  background-color: var(--mat-sys-surface-container);
+}
+
+.gjs-two-color {
+  color: var(--mat-sys-on-surface);
+}
+
+.gjs-three-bg {
+  background-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.gjs-four-color,
+.gjs-four-color-h:hover {
+  color: var(--mat-sys-primary);
+}
+
+.gjs-editor,
+.gjs-pn-panel,
+.gjs-block,
+.gjs-sm-sector,
+.gjs-trt-trait,
+.gjs-layer {
+  border-color: var(--mat-sys-outline-variant);
+}
+
+.gjs-block {
+  border-radius: 8px;
+}
+
+.gjs-field {
+  background-color: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+.gjs-mdl-dialog {
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
+
+// Panel buttons use local SVG icons (see website-editor-setup.ts).
+.website-editor-panel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Settings checkboxes (e.g. "Show prices") readable in both themes.
+.gjs-field-checkbox {
+  background-color: var(--mat-sys-surface-container-highest);
+}
+
+.gjs-chk-icon {
+  border-color: var(--mat-sys-on-surface);
+}

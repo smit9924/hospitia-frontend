@@ -1,3 +1,4 @@
+import { FormControl, FormGroup } from '@angular/forms';
 import { AddressDto, AddressInput } from './common';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationTypeListItem } from './organization-type';
@@ -39,6 +40,8 @@ export interface OrganizationCreateAdminRequest {
   organizationTypeGuid: string;
   address: AddressInput;
   ownerUserGuid: string;
+  /** Permanent web address label; required on create, ignored on update. */
+  subdomain?: string;
   isActive: boolean;
 }
 
@@ -48,6 +51,8 @@ export interface OrganizationCreateOwnerRequest {
   description: string | null;
   organizationTypeGuid: string;
   address: AddressInput;
+  /** Permanent web address label; required on create, ignored on update. */
+  subdomain?: string;
   isActive: boolean;
 }
 
@@ -59,6 +64,9 @@ export interface OrganizationDto {
   organizationType: OrganizationTypeListItem;
   address: AddressDto;
   owner: OrganizationMemberSummary | null;
+  /** Null only for organizations created before web addresses existed. */
+  subdomain: string | null;
+  websiteUrl: string | null;
   createdBy: OrganizationMemberSummary | null;
   updatedBy: OrganizationMemberSummary | null;
   createdAt: string;
@@ -92,3 +100,20 @@ export type ActiveOrganizationResolution =
 export interface OrganizationSelectionDialogData {
   organizations: OrganizationMembershipSummary[];
 }
+
+/** The organization create / edit form. */
+export type OrganizationForm = FormGroup<{
+  name: FormControl<string>;
+  /** Web address label; only used when creating (it never changes). */
+  subdomain: FormControl<string>;
+  description: FormControl<string>;
+  organizationTypeGuid: FormControl<string>;
+  isActive: FormControl<boolean>;
+  addressLine1: FormControl<string>;
+  addressLine2: FormControl<string>;
+  landmark: FormControl<string>;
+  city: FormControl<string>;
+  state: FormControl<string>;
+  country: FormControl<string>;
+  postalCode: FormControl<string>;
+}>;

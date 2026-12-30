@@ -85,6 +85,22 @@ export const sidebarNavigationGroups: readonly SidebarNavigationGroup[] = [
         ],
       },
       {
+        label: $localize`Website`,
+        description: $localize`Build and publish your guest house website.`,
+        icon: 'language',
+        route: appRoutes.websiteOverview,
+        allowedRoles: [UserType.OWNER, UserType.MANAGER],
+        activeRoutePrefixes: [appRoutes.websiteOverview],
+      },
+      {
+        label: $localize`Websites`,
+        description: $localize`Every organization's web address and website.`,
+        icon: 'language',
+        route: appRoutes.websiteListingAdmin,
+        allowedRoles: [UserType.ADMIN],
+        activeRoutePrefixes: [appRoutes.websiteOverview],
+      },
+      {
         label: $localize`Organization types`,
         description: $localize`Categories used to classify organizations.`,
         icon: 'category',
@@ -141,6 +157,14 @@ export const sidebarNavigationGroups: readonly SidebarNavigationGroup[] = [
         route: appRoutes.currencyUnitListing,
         allowedRoles: [UserType.ADMIN],
         activeRoutePrefixes: ['/currency-unit'],
+      },
+      {
+        label: $localize`Domain names`,
+        description: $localize`Organization web addresses and reserved names.`,
+        icon: 'dns',
+        route: appRoutes.domainNameListing,
+        allowedRoles: [UserType.ADMIN],
+        activeRoutePrefixes: ['/domain-name'],
       },
       {
         label: $localize`Countries`,

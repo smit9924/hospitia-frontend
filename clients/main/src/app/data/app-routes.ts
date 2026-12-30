@@ -74,6 +74,14 @@ export const appRoutes = {
   createCountry: '/country/create',
   // *** End Countries ***
 
+  // Organization websites and domain names
+  websiteOverview: '/website',
+  websiteEditor: '/website/editor',
+  websiteListingAdmin: '/website/listing/admin',
+  domainNameListing: '/domain-name/listing',
+  addReservedDomainName: '/domain-name/reserved/add',
+  // *** End Organization websites and domain names ***
+
   // Organization onboarding
   onboardingCreateOrganization: '/onboarding/create-organization',
   onboardingNoOrganization: '/onboarding/no-organization',

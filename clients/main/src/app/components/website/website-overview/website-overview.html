@@ -1,0 +1,263 @@
+<div class="w-100">
+  <app-page-header [titleText]="titleText()" [backButton]="isAdmin" />
+
+  <div class="page-container">
+    @if (isLoading()) {
+      <!-- STATE: Loading website -->
+      <section
+        class="listing-card rounded-12 p-24 w-100 d-flex flex-column align-center gap-8 text-center"
+        role="status"
+        aria-live="polite"
+      >
+        <p class="heading-extra-small m-0" i18n>Loading...</p>
+      </section>
+    } @else if (loadError(); as error) {
+      <!-- STATE: Website can't be loaded -->
+      <section
+        class="listing-card rounded-12 p-24 w-100 d-flex flex-column align-center gap-16 text-center"
+        role="alert"
+      >
+        <mat-icon class="empty-state-icon text-secondary" aria-hidden="true" svgIcon="language" />
+        <p class="body-medium text-secondary m-0">{{ error }}</p>
+        <!-- BUTTON: Try again -->
+        <button matButton="outlined" type="button" i18n (click)="loadOverview()">Try again</button>
+      </section>
+    } @else if (overview(); as site) {
+      <!-- Section: Web address and status -->
+      <section class="listing-card rounded-12 p-24 w-100 d-flex flex-column gap-16">
+        <div class="d-flex wrap align-center justify-space-between gap-16">
+          <div class="d-flex flex-column gap-4">
+            <h2 class="heading-extra-small m-0" i18n>Web address</h2>
+            <!-- LINK: Open website -->
+            <a
+              class="body-large wb-break-all text-link"
+              target="_blank"
+              rel="noopener"
+              [href]="site.websiteUrl"
+              >{{ site.websiteUrl }}</a
+            >
+          </div>
+          <span class="body-small font-weight-medium status-chip {{ status().chipClass }}">{{
+            status().label
+          }}</span>
+        </div>
+
+        @if (!site.hasWebsite) {
+          <!-- STATE: No website yet -->
+          <div class="d-flex flex-column align-center gap-8 p-24 text-center">
+            <mat-icon
+              class="empty-state-icon text-secondary"
+              aria-hidden="true"
+              svgIcon="language"
+            />
+            <p class="heading-extra-small m-0" i18n>No website yet</p>
+            <p class="body-medium text-secondary m-0" i18n>
+              Start from a design, add your own text and photos, and publish when it's ready. Room
+              types and prices stay up to date by themselves.
+            </p>
+            <!-- BUTTON: Create website -->
+            <button class="mt-8" matButton="filled" type="button" i18n (click)="createWebsite()">
+              Create website
+            </button>
+          </div>
+        } @else {
+          <div class="d-flex wrap gap-16">
+            <!-- CARD: Draft -->
+            <div class="summary-card rounded-12 p-16 d-flex flex-column gap-8 grow-1">
+              <h3 class="heading-tiny m-0" i18n>Draft</h3>
+              @if (site.draft; as draft) {
+                <p class="body-medium m-0">
+                  <span i18n>Saved {{ draft.updatedAt | date: 'medium' }}</span>
+                  @if (draft.updatedByDisplayName) {
+                    <span i18n> by {{ draft.updatedByDisplayName }}</span>
+                  }
+                </p>
+              }
+              <p class="body-small text-secondary m-0">
+                @if (site.hasUnpublishedChanges) {
+                  <span i18n>The draft has changes visitors don't see yet.</span>
+                } @else {
+                  <span i18n>The draft is the same as the published website.</span>
+                }
+              </p>
+            </div>
+
+            <!-- CARD: Published -->
+            <div class="summary-card rounded-12 p-16 d-flex flex-column gap-8 grow-1">
+              <h3 class="heading-tiny m-0" i18n>Published</h3>
+              @if (site.published; as published) {
+                <p class="body-medium m-0" i18n>
+                  Version {{ published.versionNumber }},
+                  {{ published.publishedAt | date: 'medium' }}
+                </p>
+                @if (published.publishedByDisplayName) {
+                  <p class="body-small text-secondary m-0" i18n>
+                    By {{ published.publishedByDisplayName }}
+                  </p>
+                }
+              } @else {
+                <p class="body-medium m-0" i18n>Not published yet</p>
+                <p class="body-small text-secondary m-0" i18n>
+                  Visitors see a "not available yet" page until you publish.
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Section: Website actions -->
+          <div class="d-flex wrap gap-8 justify-flex-end">
+            <!-- BUTTON: Preview draft -->
+            <button matButton="outlined" type="button" (click)="previewDraft()">
+              <mat-icon svgIcon="visibility" aria-hidden="true" />
+              <span i18n>Preview draft</span>
+            </button>
+            <!-- BUTTON: Edit website -->
+            <button matButton="outlined" type="button" (click)="editWebsite()">
+              <mat-icon svgIcon="edit" aria-hidden="true" />
+              <span i18n>Edit</span>
+            </button>
+            <!-- BUTTON: Publish -->
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="!canPublish() || isBusy()"
+              (click)="publish()"
+            >
+              <mat-icon svgIcon="publish" aria-hidden="true" />
+              <span i18n>Publish</span>
+            </button>
+          </div>
+        }
+      </section>
+
+      @if (site.hasWebsite) {
+        <!-- Section: Published history -->
+        <section class="listing-card rounded-12 p-24 w-100 d-flex flex-column gap-16">
+          <h2 class="heading-extra-small m-0" i18n>History</h2>
+          @if (site.history.length === 0) {
+            <p class="body-medium text-secondary m-0" i18n>
+              Every time you publish, the version is kept here so you can preview or restore it.
+            </p>
+          } @else {
+            <div class="listing-table-frame rounded-8 overflow-hidden">
+              <div class="listing-table-scroll w-100 overflow-x-auto">
+                <table class="listing-table w-100" mat-table [dataSource]="site.history">
+                  <!-- TABLE COLUMN: Version -->
+                  <ng-container matColumnDef="version">
+                    <th *matHeaderCellDef class="listing-col" mat-header-cell i18n>Version</th>
+                    <td
+                      *matCellDef="let version"
+                      class="listing-col font-weight-semi-bold"
+                      mat-cell
+                      data-label="Version"
+                      i18n-data-label
+                    >
+                      {{ version.versionNumber }}
+                    </td>
+                  </ng-container>
+
+                  <!-- TABLE COLUMN: Status -->
+                  <ng-container matColumnDef="status">
+                    <th
+                      *matHeaderCellDef
+                      class="listing-col listing-col-status"
+                      mat-header-cell
+                      i18n
+                    >
+                      Status
+                    </th>
+                    <td
+                      *matCellDef="let version"
+                      class="listing-col listing-col-status"
+                      mat-cell
+                      data-label="Status"
+                      i18n-data-label
+                    >
+                      @if (version.status === versionStatus.PUBLISHED) {
+                        <span
+                          class="body-small font-weight-medium status-chip status-chip--active"
+                          i18n
+                          >Live</span
+                        >
+                      } @else {
+                        <span
+                          class="body-small font-weight-medium status-chip status-chip--inactive"
+                          i18n
+                          >Archived</span
+                        >
+                      }
+                    </td>
+                  </ng-container>
+
+                  <!-- TABLE COLUMN: Published -->
+                  <ng-container matColumnDef="publishedAt">
+                    <th
+                      *matHeaderCellDef
+                      class="listing-col listing-col-audit"
+                      mat-header-cell
+                      i18n
+                    >
+                      Published
+                    </th>
+                    <td
+                      *matCellDef="let version"
+                      class="listing-col listing-col-audit"
+                      mat-cell
+                      data-label="Published"
+                      i18n-data-label
+                    >
+                      <div class="d-flex flex-column">
+                        <span>{{ version.publishedAt | date: 'medium' }}</span>
+                        <span class="body-small text-secondary">{{
+                          version.publishedByDisplayName || '-'
+                        }}</span>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <!-- TABLE COLUMN: Actions -->
+                  <ng-container matColumnDef="actions">
+                    <th
+                      *matHeaderCellDef
+                      class="listing-col listing-col-actions"
+                      mat-header-cell
+                      i18n
+                    >
+                      Actions
+                    </th>
+                    <td *matCellDef="let version" class="listing-col listing-col-actions" mat-cell>
+                      <!-- BUTTON: Version actions -->
+                      <button
+                        matIconButton
+                        type="button"
+                        [attr.aria-label]="actionsLabel(version)"
+                        [matMenuTriggerFor]="versionActions"
+                      >
+                        <mat-icon svgIcon="moreVert" aria-hidden="true" />
+                      </button>
+                      <mat-menu #versionActions="matMenu">
+                        <!-- MENU ITEM: Preview version -->
+                        <button mat-menu-item type="button" (click)="previewVersion(version)">
+                          <mat-icon svgIcon="visibility" aria-hidden="true" />
+                          <span i18n>Preview</span>
+                        </button>
+                        <!-- MENU ITEM: Restore version to draft -->
+                        <button mat-menu-item type="button" (click)="restoreVersion(version)">
+                          <mat-icon svgIcon="settingsBackupRestore" aria-hidden="true" />
+                          <span i18n>Restore to draft</span>
+                        </button>
+                      </mat-menu>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="historyColumns" mat-header-row></tr>
+                  <tr *matRowDef="let row; columns: historyColumns" mat-row></tr>
+                </table>
+              </div>
+            </div>
+          }
+        </section>
+      }
+    }
+  </div>
+</div>

@@ -106,6 +106,82 @@
               }
             </mat-form-field>
 
+            @if (isEditMode()) {
+              <!-- FIELD: Web address (read-only after creation) -->
+              <div class="d-flex flex-column gap-4">
+                <span class="body-small font-weight-medium" i18n>Web address</span>
+                @if (savedWebsiteUrl(); as websiteUrl) {
+                  <div class="d-flex align-center gap-8 wrap">
+                    <span class="body-medium wb-break-all"
+                      >{{ savedSubdomain() }}{{ siteHostSuffix }}</span
+                    >
+                    <!-- LINK: Open website -->
+                    <a
+                      mat-button
+                      target="_blank"
+                      rel="noopener"
+                      i18n-aria-label
+                      aria-label="Open the website in a new tab"
+                      [href]="websiteUrl"
+                    >
+                      <mat-icon svgIcon="openInNew"></mat-icon>
+                      <span i18n>Open</span>
+                    </a>
+                  </div>
+                  <span class="body-small text-secondary" i18n
+                    >The web address can't be changed.</span
+                  >
+                } @else {
+                  <span class="body-medium text-secondary" i18n
+                    >No web address. It is chosen when an organization is created.</span
+                  >
+                }
+              </div>
+            } @else {
+              <!-- TEXT FIELD: Subdomain (web address) -->
+              <mat-form-field subscriptSizing="dynamic" class="w-100">
+                <mat-label i18n>Web address</mat-label>
+                <input
+                  matInput
+                  formControlName="subdomain"
+                  type="text"
+                  autocapitalize="none"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="sunrise-guest-house"
+                  aria-describedby="subdomain-suffix"
+                  [maxlength]="subdomainMaxLength"
+                  (input)="onSubdomainInput($event)"
+                />
+                <span matTextSuffix id="subdomain-suffix">{{ siteHostSuffix }}</span>
+                @if (organizationForm.controls.subdomain.pending) {
+                  <mat-hint i18n>Checking availability…</mat-hint>
+                } @else if (
+                  organizationForm.controls.subdomain.valid &&
+                  organizationForm.controls.subdomain.value
+                ) {
+                  <mat-hint i18n>Available. This address can't be changed later.</mat-hint>
+                } @else {
+                  <mat-hint i18n>Your website's address. It can't be changed later.</mat-hint>
+                }
+                @let subdomainControl = organizationForm.controls.subdomain;
+                @if (subdomainControl.hasError('required')) {
+                  <mat-error i18n>Web address is required</mat-error>
+                } @else if (subdomainControl.hasError('subdomainTaken')) {
+                  <mat-error>{{ subdomainMessages.taken }}</mat-error>
+                } @else if (subdomainControl.hasError('subdomainReserved')) {
+                  <mat-error>{{ subdomainMessages.reserved }}</mat-error>
+                } @else if (
+                  subdomainControl.hasError('minlength') ||
+                  subdomainControl.hasError('maxlength') ||
+                  subdomainControl.hasError('pattern') ||
+                  subdomainControl.hasError('subdomainInvalid')
+                ) {
+                  <mat-error>{{ subdomainMessages.invalid }}</mat-error>
+                }
+              </mat-form-field>
+            }
+
             <!-- TEXT FIELD: Description -->
             <mat-form-field subscriptSizing="dynamic" class="w-100">
               <mat-label i18n>Description</mat-label>

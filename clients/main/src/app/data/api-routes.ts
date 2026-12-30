@@ -99,6 +99,26 @@ export const apiRoutes = {
     content: `${apiBaseUrls.booking}/media/content`,
   },
 
+  // Permanent subdomains of organizations, and names the platform reserves.
+  domainName: {
+    checkAvailability: `${apiBaseUrls.booking}/domain-name/check-availability`,
+    list: `${apiBaseUrls.booking}/domain-name/list`,
+    reserved: `${apiBaseUrls.booking}/domain-name/reserved`,
+  },
+
+  // Organization websites (builder) and the public, unauthenticated site API.
+  website: {
+    root: `${apiBaseUrls.booking}/website`,
+    listAdmin: `${apiBaseUrls.booking}/website/list-for-admin`,
+    draft: `${apiBaseUrls.booking}/website/draft`,
+    publish: `${apiBaseUrls.booking}/website/publish`,
+    version: `${apiBaseUrls.booking}/website/version`,
+    restore: `${apiBaseUrls.booking}/website/version/restore`,
+    assetUpload: `${apiBaseUrls.booking}/website/asset/upload`,
+    liveData: `${apiBaseUrls.booking}/website/live-data`,
+    publicSite: `${apiBaseUrls.booking}/public/website`,
+  },
+
   roomAmenity: {
     create: `${apiBaseUrls.booking}/room-amenity/create`,
     update: `${apiBaseUrls.booking}/room-amenity/update`,

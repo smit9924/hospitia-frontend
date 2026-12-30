@@ -1,0 +1,161 @@
+<div class="w-100">
+  <app-page-header [titleText]="titleText" />
+
+  <div class="page-container">
+    <!-- Section: Website filters -->
+    <section class="listing-card rounded-12 p-16 w-100">
+      <!-- SEARCH: Organizations -->
+      <app-searchbar
+        class="listing-searchbar max-w-100"
+        i18n-placeholder
+        placeholder="Search organizations or addresses"
+        [compact]="true"
+        (searchChanged)="onSearch($event)"
+      />
+    </section>
+
+    <section class="listing-card rounded-12 p-16 d-flex flex-column gap-16 w-100">
+      <!-- Section: Website results -->
+      @if (isInitialLoad()) {
+        <div
+          class="d-flex flex-column align-center justify-center gap-8 p-24 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <p class="heading-extra-small m-0" i18n>Loading...</p>
+        </div>
+      } @else if (!hasWebsites()) {
+        <div
+          class="d-flex flex-column align-center justify-center gap-8 p-24 text-center"
+          role="status"
+        >
+          <mat-icon class="empty-state-icon" aria-hidden="true" svgIcon="language" />
+          <p class="heading-extra-small m-0" i18n>No organizations found</p>
+          @if (searchTerm()) {
+            <p class="body-medium text-secondary m-0" i18n>Try a different search term.</p>
+          }
+        </div>
+      } @else {
+        <div class="listing-table-frame rounded-8 overflow-hidden">
+          <div class="listing-table-scroll w-100 overflow-x-auto">
+            <table
+              class="listing-table w-100"
+              mat-table
+              matSort
+              matSortActive="name"
+              matSortDirection="asc"
+              matSortDisableClear
+              [dataSource]="websites()"
+              (matSortChange)="onSortChange($event)"
+            >
+              <!-- TABLE COLUMN: Organization -->
+              <ng-container matColumnDef="name">
+                <th
+                  *matHeaderCellDef
+                  class="listing-col listing-col-name font-weight-semi-bold"
+                  mat-header-cell
+                  mat-sort-header
+                  i18n
+                >
+                  Organization
+                </th>
+                <td
+                  *matCellDef="let website"
+                  class="listing-col listing-col-name font-weight-semi-bold"
+                  mat-cell
+                  data-label="Organization"
+                  i18n-data-label
+                >
+                  <div class="d-flex flex-column">
+                    <span class="clamp-1">{{ website.name }}</span>
+                    @if (!website.isActive) {
+                      <span class="body-small text-secondary" i18n>Inactive</span>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Web address -->
+              <ng-container matColumnDef="webAddress">
+                <th *matHeaderCellDef class="listing-col listing-col-address" mat-header-cell i18n>
+                  Web address
+                </th>
+                <td
+                  *matCellDef="let website"
+                  class="listing-col listing-col-address"
+                  mat-cell
+                  data-label="Web address"
+                  i18n-data-label
+                >
+                  @if (website.websiteUrl) {
+                    <!-- LINK: Open website -->
+                    <a
+                      class="wb-break-all text-link"
+                      target="_blank"
+                      rel="noopener"
+                      [href]="website.websiteUrl"
+                      >{{ website.subdomain }}</a
+                    >
+                  } @else {
+                    <span class="text-secondary" i18n>None</span>
+                  }
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Website status -->
+              <ng-container matColumnDef="websiteStatus">
+                <th *matHeaderCellDef class="listing-col listing-col-status" mat-header-cell i18n>
+                  Website
+                </th>
+                <td
+                  *matCellDef="let website"
+                  class="listing-col listing-col-status"
+                  mat-cell
+                  data-label="Website"
+                  i18n-data-label
+                >
+                  @let status = statusOf(website);
+                  <span class="body-small font-weight-medium status-chip {{ status.chipClass }}">{{
+                    status.label
+                  }}</span>
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Actions -->
+              <ng-container matColumnDef="actions">
+                <th *matHeaderCellDef class="listing-col listing-col-actions" mat-header-cell i18n>
+                  Actions
+                </th>
+                <td *matCellDef="let website" class="listing-col listing-col-actions" mat-cell>
+                  @if (website.subdomain) {
+                    <!-- BUTTON: Manage website -->
+                    <button matButton type="button" (click)="openWebsite(website)">
+                      <span i18n>Manage</span>
+                    </button>
+                  }
+                </td>
+              </ng-container>
+
+              <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+              <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="d-flex justify-flex-end">
+          <mat-paginator
+            class="listing-paginator max-w-100"
+            aria-label="Website list paginator"
+            i18n-aria-label
+            [length]="totalCount()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizeOptions"
+            [showFirstLastButtons]="false"
+            (page)="onPageChange($event)"
+          />
+        </div>
+      }
+    </section>
+  </div>
+</div>

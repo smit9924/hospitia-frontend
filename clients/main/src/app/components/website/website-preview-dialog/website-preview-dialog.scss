@@ -1,0 +1,18 @@
+// Steady height, so switching the width doesn't resize the dialog.
+.preview-viewport {
+  height: min(70vh, 720px);
+  background: var(--mat-sys-surface-container-highest);
+}
+
+.preview-frame {
+  flex: 0 0 auto;
+  max-width: 100%;
+  background: var(--mat-sys-surface-container-lowest);
+  transition: width 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-frame {
+    transition: none;
+  }
+}

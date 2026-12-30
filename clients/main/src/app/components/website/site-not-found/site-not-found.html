@@ -1,0 +1,16 @@
+<main class="status-page grow-1">
+  <div class="status-page-text">
+    <mat-icon class="empty-state-icon text-secondary" aria-hidden="true" svgIcon="language" />
+    <!-- HEADING: Website not found -->
+    <h1 class="heading-large m-0">{{ heading() }}</h1>
+    <p class="body-large text-secondary m-0">{{ description() }}</p>
+  </div>
+
+  @if (problem() === 'loadFailed') {
+    <!-- BUTTON: Try again -->
+    <button matButton="filled" type="button" i18n (click)="retry.emit()">Try again</button>
+  } @else {
+    <!-- LINK: Hospitia home -->
+    <a matButton="outlined" i18n [href]="platformHomeUrl">Go to Hospitia</a>
+  }
+</main>
