@@ -97,56 +97,13 @@
           </section>
         }
 
-        <!-- Section: Completion progress -->
-        <section
-          class="listing-card rounded-12 p-24 d-flex flex-column gap-8"
-          aria-labelledby="check-in-progress-heading"
-        >
-          <h2 id="check-in-progress-heading" class="heading-extra-small m-0" i18n>Progress</h2>
-          <ol class="list-style-none m-0 p-0 d-flex flex-column gap-8" aria-live="polite">
-            <li class="d-flex align-center gap-8">
-              <span
-                class="check-in-step-dot shrink-0 rounded-full"
-                [class.check-in-step-dot--active]="stage() === 'photos'"
-                [class.check-in-step-dot--done]="
-                  photoProgress().total > 0 && photoProgress().done === photoProgress().total
-                "
-              ></span>
-              <span class="body-medium" i18n
-                >Uploading guest photos ({{ photoProgress().done }}/{{
-                  photoProgress().total
-                }})</span
-              >
-            </li>
-            <li class="d-flex align-center gap-8">
-              <span
-                class="check-in-step-dot shrink-0 rounded-full"
-                [class.check-in-step-dot--active]="stage() === 'idProofs'"
-                [class.check-in-step-dot--done]="
-                  idProofProgress().total > 0 && idProofProgress().done === idProofProgress().total
-                "
-              ></span>
-              <span class="body-medium" i18n
-                >Uploading ID proofs ({{ idProofProgress().done }}/{{
-                  idProofProgress().total
-                }})</span
-              >
-            </li>
-            <li class="d-flex align-center gap-8">
-              <span
-                class="check-in-step-dot shrink-0 rounded-full"
-                [class.check-in-step-dot--active]="stage() === 'checkingIn'"
-              ></span>
-              <span class="body-medium" i18n>Checking in</span>
-            </li>
-          </ol>
-          @if (missingRequiredCount() > 0) {
-            <p class="body-small text-secondary m-0" i18n>
-              Add the {{ missingRequiredCount() }} required photo(s) and ID image(s) to complete
-              check-in.
-            </p>
-          }
-        </section>
+        @if (missingRequiredCount() > 0) {
+          <!-- TEXT: Missing required files hint -->
+          <p class="body-small text-secondary m-0" i18n>
+            Add the {{ missingRequiredCount() }} required photo(s) and ID image(s) to complete
+            check-in.
+          </p>
+        }
 
         <!-- Section: Form actions -->
         <div class="form-actions">

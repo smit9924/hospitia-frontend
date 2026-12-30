@@ -30,4 +30,16 @@ describe('LoaderService', () => {
     service.hideAccountSetupLoader();
     expect(service.accountSetupLoading()).toBe(false);
   });
+
+  it('shows, updates and hides the progress loader', () => {
+    const step = { label: 'Uploading', status: 'active' as const };
+    service.showProgressLoader({ title: 'Working', steps: [step] });
+    expect(service.progress()?.steps).toEqual([step]);
+
+    service.showProgressLoader({ title: 'Working', steps: [{ ...step, status: 'done' }] });
+    expect(service.progress()?.steps[0].status).toBe('done');
+
+    service.hideProgressLoader();
+    expect(service.progress()).toBeNull();
+  });
 });

@@ -1,0 +1,40 @@
+<!-- Loader: Multi-step progress -->
+<div
+  class="progress-loader d-flex flex-column align-center gap-16 p-24 rounded-16"
+  role="status"
+  aria-live="polite"
+>
+  <!-- Spinner -->
+  <app-spinner />
+
+  <p class="heading-small text-center">{{ state().title }}</p>
+
+  <!-- List: Steps -->
+  <ol class="list-style-none m-0 p-0 d-flex flex-column gap-8 w-100">
+    @for (step of state().steps; track $index) {
+      <li class="d-flex align-center gap-8">
+        <span
+          class="progress-loader-step-dot shrink-0 rounded-full"
+          aria-hidden="true"
+          [class.progress-loader-step-dot--active]="step.status === 'active'"
+          [class.progress-loader-step-dot--done]="step.status === 'done'"
+        ></span>
+        <span
+          class="body-medium"
+          [class.text-secondary]="step.status === 'pending'"
+          [class.font-weight-medium]="step.status === 'active'"
+        >
+          {{ step.label }}
+          @switch (step.status) {
+            @case ('active') {
+              <span class="visually-hidden" i18n>(in progress)</span>
+            }
+            @case ('done') {
+              <span class="visually-hidden" i18n>(done)</span>
+            }
+          }
+        </span>
+      </li>
+    }
+  </ol>
+</div>

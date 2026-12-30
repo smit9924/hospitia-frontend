@@ -1,6 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +20,7 @@ import { getGuestMediaTypeOption } from '../../../data/media-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Booking } from '../../../services/booking/booking';
 import { Dialog } from '../../../services/dialog';
+import { Loader } from '../../../services/loader';
 import { Media } from '../../../services/media/media';
 import { MediaDevices } from '../../../services/media-devices/media-devices';
 import { Profile } from '../../../services/profile';
@@ -27,6 +37,10 @@ import { GuestMediaType, MediaSource } from '../../../types/enums/media';
 import { BookingDetail, BookingGuest } from '../../../types/interfaces/booking';
 import { CheckInSlot, CheckInStage } from '../../../types/interfaces/check-in';
 import { ApiErrorResponse } from '../../../types/interfaces/common';
+import {
+  ProgressLoaderState,
+  ProgressLoaderStepStatus,
+} from '../../../types/interfaces/progress-loader';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { checkMediaFile, mediaFileProblemMessage } from '../../../utils/media-file';
@@ -77,6 +91,7 @@ export class CheckIn implements OnInit {
   private readonly dialogService = inject(Dialog);
   private readonly snackbarService = inject(Snackbar);
   private readonly profileService = inject(Profile);
+  private readonly loaderService = inject(Loader);
   private readonly banner = viewChild<Banner>('checkInBanner');
 
   protected readonly bookingGuid = this.route.snapshot.queryParamMap.get('guid');
@@ -115,8 +130,29 @@ export class CheckIn implements OnInit {
   protected readonly canComplete = computed(
     () => !this.isCompleting() && this.missingRequiredCount() === 0,
   );
-  protected readonly photoProgress = computed(() => this.progressOf(this.photoSlots()));
-  protected readonly idProofProgress = computed(() => this.progressOf(this.idProofSlots()));
+  /** What the full-screen progress loader shows while "Complete check-in" runs. */
+  private readonly progressLoaderState = computed((): ProgressLoaderState | null => {
+    const stage = this.stage();
+    if (stage === 'idle') {
+      return null;
+    }
+    const photos = this.progressOf(this.photoSlots());
+    const idProofs = this.progressOf(this.idProofSlots());
+    return {
+      title: $localize`Checking in guests`,
+      steps: [
+        {
+          label: $localize`Uploading guest photos (${photos.done}:done:/${photos.total}:total:)`,
+          status: this.stepStatus(stage, 'photos'),
+        },
+        {
+          label: $localize`Uploading ID proofs (${idProofs.done}:done:/${idProofs.total}:total:)`,
+          status: this.stepStatus(stage, 'idProofs'),
+        },
+        { label: $localize`Checking in`, status: this.stepStatus(stage, 'checkingIn') },
+      ],
+    };
+  });
   private readonly photoSlots = computed(() =>
     this.slots().filter((slot) => slot.file && slot.mediaType === GuestMediaType.GUEST_PHOTO),
   );
@@ -124,8 +160,23 @@ export class CheckIn implements OnInit {
     this.slots().filter((slot) => slot.file && slot.mediaType !== GuestMediaType.GUEST_PHOTO),
   );
 
+  constructor() {
+    // Show the check-in steps over the whole screen while they run.
+    effect(() => {
+      const state = this.progressLoaderState();
+      if (state) {
+        this.loaderService.showProgressLoader(state);
+      } else {
+        this.loaderService.hideProgressLoader();
+      }
+    });
+  }
+
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => this.slots().forEach((slot) => this.revokePreview(slot)));
+    this.destroyRef.onDestroy(() => {
+      this.slots().forEach((slot) => this.revokePreview(slot));
+      this.loaderService.hideProgressLoader();
+    });
     if (!this.bookingGuid) {
       this.isLoading.set(false);
       this.blockedMessage.set($localize`The requested booking could not be found.`);
@@ -419,6 +470,17 @@ export class CheckIn implements OnInit {
       default:
         this.showErrorBanner($localize`Check-in failed. Please try again.`);
     }
+  }
+
+  /** A step is done once a later stage runs, active while its own stage runs, else pending. */
+  private stepStatus(current: CheckInStage, step: CheckInStage): ProgressLoaderStepStatus {
+    const order: CheckInStage[] = ['photos', 'idProofs', 'checkingIn'];
+    const currentIndex = order.indexOf(current);
+    const stepIndex = order.indexOf(step);
+    if (currentIndex > stepIndex) {
+      return 'done';
+    }
+    return currentIndex === stepIndex ? 'active' : 'pending';
   }
 
   private progressOf(slots: CheckInSlot[]): { done: number; total: number } {

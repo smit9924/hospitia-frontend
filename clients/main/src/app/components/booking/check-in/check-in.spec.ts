@@ -3,10 +3,11 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
 import { Booking } from '../../../services/booking/booking';
 import { Dialog } from '../../../services/dialog';
+import { Loader } from '../../../services/loader';
 import { Media } from '../../../services/media/media';
 import { Profile } from '../../../services/profile';
 import { Snackbar } from '../../../services/snackbar';
@@ -152,6 +153,47 @@ describe('CheckIn', () => {
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([appRoutes.bookingDetails], {
       queryParams: { guid: 'b1' },
     });
+  });
+
+  it('shows the check-in steps in the full-screen progress loader while completing', async () => {
+    await render(booking());
+    const checkInResponse = new Subject<{ guid: string; reference: string }>();
+    bookingService.checkIn.mockReturnValue(checkInResponse);
+    const loader = TestBed.inject(Loader);
+    await fillRequired();
+    TestBed.tick();
+    expect(loader.progress()).toBeNull();
+
+    await component['complete']();
+    TestBed.tick();
+
+    expect(loader.progress()).toEqual({
+      title: 'Checking in guests',
+      steps: [
+        { label: 'Uploading guest photos (2/2)', status: 'done' },
+        { label: 'Uploading ID proofs (1/1)', status: 'done' },
+        { label: 'Checking in', status: 'active' },
+      ],
+    });
+    expect(fixture.nativeElement.textContent).not.toContain('Progress');
+
+    checkInResponse.next({ guid: 'b1', reference: 'BK-2026-000001' });
+    checkInResponse.complete();
+    TestBed.tick();
+    expect(loader.progress()).toBeNull();
+  });
+
+  it('hides the progress loader when an upload fails', async () => {
+    await render(booking());
+    await fillRequired();
+    mediaService.upload.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 503, error: { errorCode: 2063 } })),
+    );
+
+    await component['complete']();
+    TestBed.tick();
+
+    expect(TestBed.inject(Loader).progress()).toBeNull();
   });
 
   it('stops after a failed upload and retries only that file', async () => {
