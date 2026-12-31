@@ -28,11 +28,6 @@ import { MinimalHeader } from '../../common/minimal-header/minimal-header';
 import { PageHeader } from '../../common/page-header/page-header';
 import { OwnerSelectionDialog } from '../owner-selection-dialog/owner-selection-dialog';
 import { appRoutes } from '../../../data/app-routes';
-import {
-  DOMAIN_NAME_MAX_LENGTH,
-  DOMAIN_NAME_MIN_LENGTH,
-  DOMAIN_NAME_PATTERN,
-} from '../../../data/domain-name-options';
 import { subdomainAvailabilityValidator } from '../../../directives/validators/subdomain-availability/subdomain-availability';
 import { DomainName } from '../../../services/domain-name/domain-name';
 import { normalizeSubdomain, suggestSubdomain } from '../../../utils/domain-name';
@@ -62,6 +57,7 @@ import {
 } from '../../../types/interfaces/organization';
 import { OrganizationTypeListItem } from '../../../types/interfaces/organization-type';
 import { UserListItem } from '../../../types/interfaces/users';
+import { appConstants } from '../../../data/app-constants';
 
 @Component({
   selector: 'app-create-organization',
@@ -97,7 +93,7 @@ export class CreateOrganization implements OnInit {
 
   protected readonly nameMaxLength = 255;
   protected readonly descriptionMaxLength = 1000;
-  protected readonly subdomainMaxLength = DOMAIN_NAME_MAX_LENGTH;
+  protected readonly subdomainMaxLength = appConstants.domainName.maxLength;
   protected readonly siteHostSuffix = environment.organizationSiteHostSuffix;
   protected readonly subdomainMessages = domainNameUnavailableMessages;
 
@@ -254,9 +250,9 @@ export class CreateOrganization implements OnInit {
         nonNullable: true,
         validators: [
           Validators.required,
-          Validators.minLength(DOMAIN_NAME_MIN_LENGTH),
-          Validators.maxLength(DOMAIN_NAME_MAX_LENGTH),
-          Validators.pattern(DOMAIN_NAME_PATTERN),
+          Validators.minLength(appConstants.domainName.minLength),
+          Validators.maxLength(appConstants.domainName.maxLength),
+          Validators.pattern(appConstants.domainName.pattern),
         ],
         asyncValidators: [subdomainAvailabilityValidator(this.domainNameService)],
       }),

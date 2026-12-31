@@ -1,23 +1,74 @@
 import grapesjs, { Component, Editor } from 'grapesjs';
-import {
-  LIVE_BLOCK_ATTRIBUTE,
-  LIVE_BLOCK_DEFINITIONS,
-  STATIC_BLOCKS,
-  WEBSITE_BASE_CSS,
-  WEBSITE_DEVICES,
-} from '../../../data/website-blocks';
-import {
-  WEBSITE_ASSET_ALLOWED_TYPES,
-  WEBSITE_ASSET_MAX_FILE_SIZE_BYTES,
-} from '../../../data/website-asset-options';
 import { LiveBlockType } from '../../../types/enums/website';
 import {
   LiveBlockDefinition,
+  StaticBlockDefinition,
   WebsiteContent,
   WebsiteEditorSetup,
   WebsiteLiveData,
 } from '../../../types/interfaces/website';
 import { escapeHtml, renderLiveBlock } from '../../../utils/website-page';
+import { WEBSITE_BASE_CSS, WEBSITE_DEVICES } from '../../../data/website-options';
+import { appConstants } from '../../../data/app-constants';
+
+/** Images a website can use, as the booking service accepts them. */
+const WEBSITE_ASSET_ALLOWED_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
+const WEBSITE_ASSET_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+
+/** Live blocks: placeholders the website fills with current organization data. */
+const LIVE_BLOCK_DEFINITIONS: Readonly<Record<LiveBlockType, LiveBlockDefinition>> = {
+  [LiveBlockType.ROOM_TYPES]: {
+    type: LiveBlockType.ROOM_TYPES,
+    label: $localize`Room types & prices`,
+    tagName: 'section',
+    options: [
+      { attribute: 'data-show-price', label: $localize`Show prices`, defaultValue: true },
+      { attribute: 'data-show-amenities', label: $localize`Show amenities`, defaultValue: true },
+    ],
+  },
+  [LiveBlockType.PRICE_RANGE]: {
+    type: LiveBlockType.PRICE_RANGE,
+    label: $localize`Price range`,
+    tagName: 'div',
+    options: [],
+  },
+  [LiveBlockType.ADDRESS]: {
+    type: LiveBlockType.ADDRESS,
+    label: $localize`Address`,
+    tagName: 'section',
+    options: [],
+  },
+  [LiveBlockType.ORG_NAME]: {
+    type: LiveBlockType.ORG_NAME,
+    label: $localize`Organization name`,
+    tagName: 'span',
+    options: [],
+  },
+};
+
+/** Basic blocks of the editor's blocks panel. */
+const STATIC_BLOCKS: readonly StaticBlockDefinition[] = [
+  {
+    id: 'heading-text',
+    label: $localize`Heading and text`,
+    content: `<section class="hs-section"><h2>${$localize`A heading`}</h2><p>${$localize`Write something about your guest house.`}</p></section>`,
+  },
+  {
+    id: 'two-columns',
+    label: $localize`Two columns`,
+    content: `<section class="hs-section hs-columns"><div><p>${$localize`Left column`}</p></div><div><p>${$localize`Right column`}</p></div></section>`,
+  },
+  {
+    id: 'button',
+    label: $localize`Button`,
+    content: `<p class="hs-section"><a class="hs-button" href="#contact">${$localize`Contact us`}</a></p>`,
+  },
+  {
+    id: 'spacer',
+    label: $localize`Spacer`,
+    content: '<div class="hs-spacer"></div>',
+  },
+];
 
 /*
  * Everything GrapesJS-specific of the website builder lives here, so the
@@ -29,8 +80,8 @@ const LIVE_BLOCKS_CATEGORY = $localize`Live data`;
 const BASIC_BLOCKS_CATEGORY = $localize`Basic`;
 
 /** Marks live blocks in the canvas only; it is never part of the saved page. */
-const CANVAS_ONLY_CSS = `[${LIVE_BLOCK_ATTRIBUTE}]{outline:1px dashed rgba(31,110,100,.6);outline-offset:2px;min-height:24px}
-[${LIVE_BLOCK_ATTRIBUTE}] *{pointer-events:none}`;
+const CANVAS_ONLY_CSS = `[${appConstants.website.liveBlockAttribute}]{outline:1px dashed rgba(31,110,100,.6);outline-offset:2px;min-height:24px}
+[${appConstants.website.liveBlockAttribute}] *{pointer-events:none}`;
 
 const BLOCK_ICON =
   '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 4h8v4h-8zm0-4h8v2h-8z"/></svg>';
@@ -42,11 +93,13 @@ function livePlaceholder(definition: LiveBlockDefinition): string {
   const options = definition.options
     .map((option) => ` ${option.attribute}="${option.defaultValue}"`)
     .join('');
-  return `<${definition.tagName} ${LIVE_BLOCK_ATTRIBUTE}="${definition.type}"${options}></${definition.tagName}>`;
+  return `<${definition.tagName} ${appConstants.website.liveBlockAttribute}="${definition.type}"${options}></${definition.tagName}>`;
 }
 
 function liveDefinition(component: Component): LiveBlockDefinition | undefined {
-  const type = component.getAttributes()[LIVE_BLOCK_ATTRIBUTE] as LiveBlockType | undefined;
+  const type = component.getAttributes()[appConstants.website.liveBlockAttribute] as
+    | LiveBlockType
+    | undefined;
   return type ? LIVE_BLOCK_DEFINITIONS[type] : undefined;
 }
 
@@ -58,7 +111,7 @@ function liveDefinition(component: Component): LiveBlockDefinition | undefined {
 function registerLiveBlockType(editor: Editor, liveData: WebsiteLiveData, locale: string): void {
   editor.DomComponents.addType(LIVE_COMPONENT_TYPE, {
     isComponent: (element: HTMLElement) =>
-      element.getAttribute?.(LIVE_BLOCK_ATTRIBUTE)
+      element.getAttribute?.(appConstants.website.liveBlockAttribute)
         ? { type: LIVE_COMPONENT_TYPE, components: [] }
         : undefined,
     model: {
@@ -91,7 +144,7 @@ function registerLiveBlockType(editor: Editor, liveData: WebsiteLiveData, locale
         const options = Object.fromEntries(
           Object.entries(attributes).map(([name, value]) => [name, String(value)]),
         );
-        const type = options[LIVE_BLOCK_ATTRIBUTE] ?? '';
+        const type = options[appConstants.website.liveBlockAttribute] ?? '';
         this.el.innerHTML = renderLiveBlock(type, options, liveData, locale);
       },
     },

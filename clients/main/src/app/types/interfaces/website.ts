@@ -228,3 +228,13 @@ export interface WebsiteEditorSetup {
   /** Called on Ctrl/Cmd+S inside or outside the canvas. */
   onSaveShortcut: () => void;
 }
+
+/** Label and status-chip style of a website status. */
+export interface WebsiteStatusOption {
+  label: string;
+  /** Global status chip modifier (see styles/_utils.scss). */
+  chipClass: string;
+}
+
+/** Saving state shown in the top bar. */
+export type WebsiteSaveState = 'saved' | 'unsaved' | 'saving' | 'failed';

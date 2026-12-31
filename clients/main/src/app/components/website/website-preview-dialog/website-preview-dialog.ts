@@ -3,10 +3,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { WEBSITE_DEVICES } from '../../../data/website-blocks';
 import { WebsiteDevice, WebsitePreviewDialogData } from '../../../types/interfaces/website';
 import { buildSiteDocument } from '../../../utils/website-page';
 import { SiteFrame } from '../site-frame/site-frame';
+import { WEBSITE_DEVICES } from '../../../data/website-options';
 
 /** Shows a website page (draft or any version) as visitors would see it, at a chosen width. */
 @Component({

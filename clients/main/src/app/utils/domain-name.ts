@@ -1,4 +1,4 @@
-import { DOMAIN_NAME_MAX_LENGTH } from '../data/domain-name-options';
+import { appConstants } from '../data/app-constants';
 
 /** Trims and lowercases a subdomain typed by a user. */
 export function normalizeSubdomain(value: string): string {
@@ -18,7 +18,7 @@ export function suggestSubdomain(organizationName: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^[^a-z]+/, '')
-    .slice(0, DOMAIN_NAME_MAX_LENGTH)
+    .slice(0, appConstants.domainName.maxLength)
     .replace(/-+$/, '');
 }
 

@@ -18,9 +18,7 @@ import { GenericSnackbarConfig } from '../../../types/models/common/generic-snac
 import { websiteErrorMessage } from '../../../utils/website-errors';
 import { PageHeader } from '../../common/page-header/page-header';
 import { Searchbar } from '../../common/searchbar/searchbar';
-
-/** Which names the listing shows. */
-type DomainNameFilter = 'all' | 'reserved' | 'assigned';
+import { DomainNameFilter } from '../../../types/interfaces/domain-name';
 
 /** Admin listing of all domain names: organization subdomains and reserved names. */
 @Component({

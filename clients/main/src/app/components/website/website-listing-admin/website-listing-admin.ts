@@ -7,11 +7,15 @@ import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { WEBSITE_STATUS_OPTIONS } from '../../../data/website-status-options';
 import { Website } from '../../../services/website/website';
-import { WebsiteListItem, WebsiteListSortBy } from '../../../types/interfaces/website';
+import {
+  WebsiteListItem,
+  WebsiteListSortBy,
+  WebsiteStatusOption,
+} from '../../../types/interfaces/website';
 import { PageHeader } from '../../common/page-header/page-header';
 import { Searchbar } from '../../common/searchbar/searchbar';
+import { WEBSITE_STATUS_OPTIONS } from '../../../data/website-options';
 
 /** Admin listing of organizations with their web address and website state. */
 @Component({
@@ -69,7 +73,7 @@ export class WebsiteListingAdmin implements OnInit {
     this.loadWebsites();
   }
 
-  protected statusOf(item: WebsiteListItem): { label: string; chipClass: string } {
+  protected statusOf(item: WebsiteListItem): WebsiteStatusOption {
     return WEBSITE_STATUS_OPTIONS[item.websiteStatus];
   }
 

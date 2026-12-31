@@ -23,7 +23,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import type { Editor } from 'grapesjs';
 import { firstValueFrom, forkJoin, map } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { WEBSITE_DEVICES } from '../../../data/website-blocks';
 import { Dialog } from '../../../services/dialog';
 import { Profile } from '../../../services/profile';
 import { Snackbar } from '../../../services/snackbar';
@@ -42,9 +41,8 @@ import { GenericSnackbarConfigData } from '../../../types/models/common/generic-
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { apiErrorCode, websiteErrorMessage } from '../../../utils/website-errors';
 import { createWebsiteEditor, loadEditorContent, readEditorContent } from './website-editor-setup';
-
-/** Saving state shown in the top bar. */
-type SaveState = 'saved' | 'unsaved' | 'saving' | 'failed';
+import { WEBSITE_DEVICES } from '../../../data/website-options';
+import { WebsiteSaveState } from '../../../types/interfaces/website';
 
 /** Stylesheet bundle of the editor (angular.json `website-editor`), added only on this page. */
 const EDITOR_STYLESHEET = 'website-editor.css';
@@ -97,7 +95,7 @@ export class WebsiteEditor implements OnInit, HasUnsavedChanges {
   protected readonly overview = signal<WebsiteOverview | null>(null);
   protected readonly isLoading = signal(true);
   protected readonly loadError = signal<string | null>(null);
-  protected readonly saveState = signal<SaveState>('saved');
+  protected readonly saveState = signal<WebsiteSaveState>('saved');
   protected readonly hasConflict = signal(false);
   protected readonly isPublishing = signal(false);
   protected readonly isSmallScreen = toSignal(

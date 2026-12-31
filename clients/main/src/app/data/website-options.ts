@@ -1,67 +1,16 @@
-import { LiveBlockType } from '../types/enums/website';
-import {
-  LiveBlockDefinition,
-  StaticBlockDefinition,
-  WebsiteDevice,
-} from '../types/interfaces/website';
+import { WebsiteStatus } from '../types/enums/website';
+import { WebsiteDevice, WebsiteStatusOption } from '../types/interfaces/website';
 
-/** Attribute that marks a live block placeholder and names its type. */
-export const LIVE_BLOCK_ATTRIBUTE = 'data-hospitia-block';
-
-/** Live blocks: placeholders the website fills with current organization data. */
-export const LIVE_BLOCK_DEFINITIONS: Readonly<Record<LiveBlockType, LiveBlockDefinition>> = {
-  [LiveBlockType.ROOM_TYPES]: {
-    type: LiveBlockType.ROOM_TYPES,
-    label: $localize`Room types & prices`,
-    tagName: 'section',
-    options: [
-      { attribute: 'data-show-price', label: $localize`Show prices`, defaultValue: true },
-      { attribute: 'data-show-amenities', label: $localize`Show amenities`, defaultValue: true },
-    ],
-  },
-  [LiveBlockType.PRICE_RANGE]: {
-    type: LiveBlockType.PRICE_RANGE,
-    label: $localize`Price range`,
-    tagName: 'div',
-    options: [],
-  },
-  [LiveBlockType.ADDRESS]: {
-    type: LiveBlockType.ADDRESS,
-    label: $localize`Address`,
-    tagName: 'section',
-    options: [],
-  },
-  [LiveBlockType.ORG_NAME]: {
-    type: LiveBlockType.ORG_NAME,
-    label: $localize`Organization name`,
-    tagName: 'span',
-    options: [],
+/** Label and status-chip style of each website status. */
+export const WEBSITE_STATUS_OPTIONS: Readonly<Record<WebsiteStatus, WebsiteStatusOption>> = {
+  [WebsiteStatus.NONE]: { label: $localize`No website`, chipClass: 'status-chip--inactive' },
+  [WebsiteStatus.DRAFT_ONLY]: { label: $localize`Draft`, chipClass: 'status-chip--secondary' },
+  [WebsiteStatus.PUBLISHED]: { label: $localize`Published`, chipClass: 'status-chip--active' },
+  [WebsiteStatus.PUBLISHED_WITH_CHANGES]: {
+    label: $localize`Unpublished changes`,
+    chipClass: 'status-chip--warning',
   },
 };
-
-/** Basic blocks of the editor's blocks panel. */
-export const STATIC_BLOCKS: readonly StaticBlockDefinition[] = [
-  {
-    id: 'heading-text',
-    label: $localize`Heading and text`,
-    content: `<section class="hs-section"><h2>${$localize`A heading`}</h2><p>${$localize`Write something about your guest house.`}</p></section>`,
-  },
-  {
-    id: 'two-columns',
-    label: $localize`Two columns`,
-    content: `<section class="hs-section hs-columns"><div><p>${$localize`Left column`}</p></div><div><p>${$localize`Right column`}</p></div></section>`,
-  },
-  {
-    id: 'button',
-    label: $localize`Button`,
-    content: `<p class="hs-section"><a class="hs-button" href="#contact">${$localize`Contact us`}</a></p>`,
-  },
-  {
-    id: 'spacer',
-    label: $localize`Spacer`,
-    content: '<div class="hs-spacer"></div>',
-  },
-];
 
 /** Device widths of the editor canvas and the previews. */
 export const WEBSITE_DEVICES: readonly WebsiteDevice[] = [

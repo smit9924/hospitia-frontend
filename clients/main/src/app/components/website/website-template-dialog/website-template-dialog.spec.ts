@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { WEBSITE_TEMPLATES } from '../../../data/website-templates';
-import { WebsiteTemplateDialog } from './website-template-dialog';
+import { WEBSITE_TEMPLATES, WebsiteTemplateDialog } from './website-template-dialog';
 
 describe('WebsiteTemplateDialog', () => {
   it('previews the selected template with current data', async () => {

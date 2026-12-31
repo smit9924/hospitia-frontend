@@ -35,3 +35,6 @@ export interface DomainNameResponse {
 
 /** Why a subdomain can't be used, as the availability check reports it. */
 export type DomainNameUnavailableReason = 'invalid' | 'taken' | 'reserved';
+
+/** Which names the listing shows. */
+export type DomainNameFilter = 'all' | 'reserved' | 'assigned';

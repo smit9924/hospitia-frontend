@@ -7,11 +7,6 @@ import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import {
-  DOMAIN_NAME_MAX_LENGTH,
-  DOMAIN_NAME_MIN_LENGTH,
-  DOMAIN_NAME_PATTERN,
-} from '../../../data/domain-name-options';
 import { DomainName } from '../../../services/domain-name/domain-name';
 import { Snackbar } from '../../../services/snackbar';
 import {
@@ -30,6 +25,7 @@ import {
 } from '../../../utils/website-errors';
 import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
+import { appConstants } from '../../../data/app-constants';
 
 /** Admin form that reserves a name, so no organization can use it as its web address. */
 @Component({
@@ -53,7 +49,7 @@ export class AddReservedDomainName {
   private readonly banner = viewChild<Banner>('formBanner');
 
   protected readonly titleText = $localize`Add reserved name`;
-  protected readonly maxLength = DOMAIN_NAME_MAX_LENGTH;
+  protected readonly maxLength = appConstants.domainName.maxLength;
   protected readonly invalidMessage = domainNameUnavailableMessages.invalid;
   protected readonly isSubmitting = signal(false);
   protected bannerMessage = '';
@@ -63,9 +59,9 @@ export class AddReservedDomainName {
       nonNullable: true,
       validators: [
         Validators.required,
-        Validators.minLength(DOMAIN_NAME_MIN_LENGTH),
-        Validators.maxLength(DOMAIN_NAME_MAX_LENGTH),
-        Validators.pattern(DOMAIN_NAME_PATTERN),
+        Validators.minLength(appConstants.domainName.minLength),
+        Validators.maxLength(appConstants.domainName.maxLength),
+        Validators.pattern(appConstants.domainName.pattern),
       ],
     }),
   });

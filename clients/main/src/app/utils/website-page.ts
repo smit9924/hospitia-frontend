@@ -1,4 +1,3 @@
-import { LIVE_BLOCK_ATTRIBUTE, WEBSITE_BASE_CSS } from '../data/website-blocks';
 import { LiveBlockType } from '../types/enums/website';
 import {
   LiveBlockOptions,
@@ -7,6 +6,8 @@ import {
   WebsitePageToRender,
   WebsiteRoomTypeData,
 } from '../types/interfaces/website';
+import { WEBSITE_BASE_CSS } from '../data/website-options';
+import { appConstants } from '../data/app-constants';
 
 /*
  * Shared rendering of website pages, used by the editor canvas, previews and
@@ -169,9 +170,11 @@ function parsePage(html: string): Document {
 }
 
 function fillPlaceholders(page: Document, data: WebsiteLiveData, locale: string): void {
-  for (const element of Array.from(page.body.querySelectorAll(`[${LIVE_BLOCK_ATTRIBUTE}]`))) {
+  for (const element of Array.from(
+    page.body.querySelectorAll(`[${appConstants.website.liveBlockAttribute}]`),
+  )) {
     element.innerHTML = renderLiveBlock(
-      element.getAttribute(LIVE_BLOCK_ATTRIBUTE) ?? '',
+      element.getAttribute(appConstants.website.liveBlockAttribute) ?? '',
       readLiveBlockOptions(element),
       data,
       locale,

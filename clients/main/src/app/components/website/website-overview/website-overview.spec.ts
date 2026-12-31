@@ -4,7 +4,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { WEBSITE_TEMPLATES } from '../../../data/website-templates';
 import { Dialog } from '../../../services/dialog';
 import { Profile } from '../../../services/profile';
 import { Snackbar } from '../../../services/snackbar';
@@ -15,6 +14,7 @@ import { WebsiteVersionStatus } from '../../../types/enums/website';
 import { WebsiteOverview as WebsiteOverviewData } from '../../../types/interfaces/website';
 import { UserProfileModel } from '../../../types/models/users/user-profile-model';
 import { WebsiteOverview } from './website-overview';
+import { WEBSITE_TEMPLATES } from '../website-template-dialog/website-template-dialog';
 
 const base: WebsiteOverviewData = {
   organization: { guid: 'o1', name: 'Sunrise Guest House' },
