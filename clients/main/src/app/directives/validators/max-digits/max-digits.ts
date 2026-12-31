@@ -1,11 +1,8 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { appConstants } from '../../../data/app-constants';
 
 /** E.164: dial code and number together have at most 15 digits. */
-export const MAX_TOTAL_DIGITS = 15;
-/** Country calling code without "+": one to three digits, no leading zero. */
-export const DIAL_CODE_PATTERN = /^[1-9][0-9]{0,2}$/;
-/** A contact number's digit count: a whole number from 1 to 15. */
-export const DIGITS_PATTERN = /^([1-9]|1[0-5])$/;
+const MAX_TOTAL_DIGITS = 15;
 
 /**
  * Checks a contact number's maximum digit count against the controls beside it
@@ -17,7 +14,7 @@ export const DIGITS_PATTERN = /^([1-9]|1[0-5])$/;
  *
  * NOTE:
  * - Empty and malformed values are skipped. Use Validators.required and
- *   Validators.pattern(DIGITS_PATTERN) for those.
+ *   Validators.pattern(appConstants.contactNumber.digitsPattern) for those.
  * - Angular doesn't re-run this when the other controls change, so call
  *   updateValueAndValidity() on this control when they do.
  *
@@ -33,18 +30,24 @@ export function maxDigitsValidator(
     const textOf = (source?: AbstractControl | null) => String(source?.value ?? '').trim();
 
     const maximumText = textOf(control);
-    if (!DIGITS_PATTERN.test(maximumText)) {
+    if (!appConstants.contactNumber.digitsPattern.test(maximumText)) {
       return null;
     }
     const maximum = Number(maximumText);
 
     const minimumText = textOf(control.parent?.get(minDigitsControlName));
-    if (DIGITS_PATTERN.test(minimumText) && Number(minimumText) > maximum) {
+    if (
+      appConstants.contactNumber.digitsPattern.test(minimumText) &&
+      Number(minimumText) > maximum
+    ) {
       return { belowMinimum: true };
     }
 
     const dialCode = textOf(control.parent?.get(dialCodeControlName));
-    if (DIAL_CODE_PATTERN.test(dialCode) && dialCode.length + maximum > MAX_TOTAL_DIGITS) {
+    if (
+      appConstants.contactNumber.dialCodePattern.test(dialCode) &&
+      dialCode.length + maximum > MAX_TOTAL_DIGITS
+    ) {
       return { tooLongWithDialCode: true };
     }
 

@@ -1,10 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import {
-  FilePreviewDialog,
-  FilePreviewDialogData,
-} from '../../components/common/file-preview-dialog/file-preview-dialog';
-import { FilePreviewSource } from '../../types/interfaces/media';
+import { FilePreviewDialog } from '../../components/common/file-preview-dialog/file-preview-dialog';
+import { FilePreviewDialogData, FilePreviewSource } from '../../types/interfaces/media';
 
 /**
  * Opens the shared file preview: pass one file, or several (e.g. an ID's

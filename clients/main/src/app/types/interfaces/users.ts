@@ -1,4 +1,6 @@
 import { UserType } from '../enums/auth';
+import { FormControl, FormGroup } from '@angular/forms';
+import { OrganizationListItem } from './organization';
 
 export interface UserProfileDto {
   email: string;
@@ -79,3 +81,35 @@ export interface UserListResponse {
   pageNumber: number;
   pageSize: number;
 }
+
+export type AdminForm = FormGroup<{
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  username: FormControl<string>;
+  email: FormControl<string>;
+}>;
+
+export type CustomerForm = FormGroup<{
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  username: FormControl<string>;
+  email: FormControl<string>;
+}>;
+
+/** Text typed into the organization search, or the organization picked from it. */
+export type OrganizationFieldValue = OrganizationListItem | string | null;
+
+export type ManagerForm = FormGroup<{
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  username: FormControl<string>;
+  email: FormControl<string>;
+  organization: FormControl<OrganizationFieldValue>;
+}>;
+
+export type OwnerForm = FormGroup<{
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  username: FormControl<string>;
+  email: FormControl<string>;
+}>;

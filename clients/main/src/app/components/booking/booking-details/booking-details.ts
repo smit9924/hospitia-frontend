@@ -6,27 +6,24 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { getBookingStatusOption } from '../../../data/booking-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Booking } from '../../../services/booking/booking';
-import { BookingActionResult, BookingActions } from '../../../services/booking/booking-actions';
+import { BookingActions } from '../../../services/booking/booking-actions';
 import { Profile } from '../../../services/profile';
 import { UserType } from '../../../types/enums/auth';
 import { BookingAction, BookingStatus } from '../../../types/enums/booking';
 import { ErrorCodes } from '../../../types/enums/error-codes';
-import { BookingDetail, UserReference } from '../../../types/interfaces/booking';
+import {
+  BookingActionResult,
+  BookingDetail,
+  UserReference,
+} from '../../../types/interfaces/booking';
 import { ApiErrorResponse } from '../../../types/interfaces/common';
 import { PageHeader } from '../../common/page-header/page-header';
 import { BookingGuestSummary } from '../booking-guest-summary/booking-guest-summary';
 import { GuestMediaActions } from '../guest-media-actions/guest-media-actions';
-
-/** One step of the booking's history, e.g. "Checked in by Asha Rao". */
-interface BookingTimelineEntry {
-  label: string;
-  at: string;
-  by: string | null;
-  note?: string | null;
-}
+import { getBookingStatusOption } from '../../../utils/booking';
+import { BookingTimelineEntry } from '../../../types/interfaces/booking';
 
 /**
  * Everything about one booking: stay, price, guests (with full ID numbers)

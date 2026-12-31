@@ -2,6 +2,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AddressDto, AddressInput } from './common';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationTypeListItem } from './organization-type';
+import { OrganizationReference } from './room-amenity';
 
 export type OrganizationSortBy = 'name' | 'createdAt' | 'updatedAt';
 
@@ -99,6 +100,11 @@ export type ActiveOrganizationResolution =
 
 export interface OrganizationSelectionDialogData {
   organizations: OrganizationMembershipSummary[];
+}
+
+export interface AdminOrganizationSelectionDialogData {
+  /** Organization chosen earlier, shown as selected when the dialog opens. */
+  selectedOrganization: OrganizationReference | null;
 }
 
 /** The organization create / edit form. */

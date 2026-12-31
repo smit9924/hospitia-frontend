@@ -28,13 +28,7 @@ import {
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { UserCreateRequest, UserUpdateRequest } from '../../../types/interfaces/users';
-
-type AdminForm = FormGroup<{
-  firstName: FormControl<string>;
-  lastName: FormControl<string>;
-  username: FormControl<string>;
-  email: FormControl<string>;
-}>;
+import { AdminForm } from '../../../types/interfaces/users';
 
 @Component({
   selector: 'app-create-admin',

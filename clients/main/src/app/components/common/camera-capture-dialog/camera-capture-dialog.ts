@@ -11,28 +11,15 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import {
-  CAMERA_CAPTURE_JPEG_QUALITY,
-  CAMERA_CAPTURE_MAX_SIDE_PX,
-} from '../../../data/media-options';
-import {
-  MediaDeviceError,
-  MediaDeviceErrorReason,
-  MediaDevices,
-} from '../../../services/media-devices/media-devices';
+import { MediaDeviceError, MediaDevices } from '../../../services/media-devices/media-devices';
+import { CameraCaptureDialogData } from '../../../types/interfaces/media';
+import { CameraState } from '../../../types/interfaces/media';
+import { MediaDeviceErrorReason } from '../../../types/interfaces/media-devices';
 
-/** Data passed to the camera dialog. */
-export interface CameraCaptureDialogData {
-  /** Dialog title, e.g. "Photo of Asha Rao". */
-  title: string;
-  /** File name of the captured photo, e.g. "guest-photo.jpg". */
-  fileName: string;
-  /** Camera to start with: 'user' (front) for portraits, 'environment' (back) for documents. */
-  facingMode: 'user' | 'environment';
-}
-
-/** What the dialog shows. */
-type CameraState = 'starting' | 'live' | 'captured' | 'error';
+/** Camera captures are scaled so their long side is at most this many pixels. */
+const CAMERA_CAPTURE_MAX_SIDE_PX = 1600;
+/** JPEG quality of camera captures (0–1). */
+const CAMERA_CAPTURE_JPEG_QUALITY = 0.85;
 
 /**
  * Takes one photo with the device camera. Closes with the photo as a JPEG

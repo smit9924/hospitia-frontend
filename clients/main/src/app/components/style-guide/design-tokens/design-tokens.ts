@@ -1,18 +1,6 @@
 import { Component } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
-
-/** One color token shown as a swatch in the style guide. */
-interface ColorTokenSwatch {
-  name: string;
-  token: string;
-  usage: string;
-}
-
-/** Group of related color tokens, e.g. "Surfaces". */
-interface ColorTokenGroup {
-  title: string;
-  swatches: ColorTokenSwatch[];
-}
+import { ColorTokenGroup } from '../../../types/interfaces/style-guide';
 
 /**
  * Style guide section listing the central color tokens (styles/colors.scss and the Material

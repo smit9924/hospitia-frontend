@@ -1,21 +1,13 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Params, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { appRoutes } from '../../../data/app-routes';
 import { Booking } from '../../../services/booking/booking';
 import { Organization } from '../../../services/organization/organization';
 import { BookingStatus } from '../../../types/enums/booking';
 import { BookingTodaySummary } from '../../../types/interfaces/booking';
 import { todayIsoDate } from '../../../utils/iso-date';
-
-/** One "today" tile: a count and the listing filters that show those bookings. */
-interface TodayTile {
-  label: string;
-  description: string;
-  icon: string;
-  count: number;
-  queryParams: Params;
-}
+import { BookingTodayTile } from '../../../types/interfaces/booking';
 
 /**
  * Dashboard tiles with today's arrivals, departures and in-house bookings
@@ -37,7 +29,7 @@ export class BookingTodaySummaryTiles {
   protected readonly summary = signal<BookingTodaySummary | null>(null);
   protected readonly hasLoadError = signal(false);
 
-  protected readonly tiles = computed((): TodayTile[] => {
+  protected readonly tiles = computed((): BookingTodayTile[] => {
     const summary = this.summary();
     const today = todayIsoDate();
     return [
@@ -76,7 +68,7 @@ export class BookingTodaySummaryTiles {
     });
   }
 
-  protected tileLabel(tile: TodayTile): string {
+  protected tileLabel(tile: BookingTodayTile): string {
     return $localize`${tile.count} ${tile.label}. ${tile.description}. Show these bookings`;
   }
 

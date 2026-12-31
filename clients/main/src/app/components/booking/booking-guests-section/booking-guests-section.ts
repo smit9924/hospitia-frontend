@@ -4,12 +4,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { filter } from 'rxjs';
 import { Dialog } from '../../../services/dialog';
-import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { BookingGuestInput, GuestDetailsDialogData } from '../../../types/interfaces/booking';
 import { BookingGuestSummary } from '../booking-guest-summary/booking-guest-summary';
-import {
-  GuestDetailsDialog,
-  GuestDetailsDialogData,
-} from '../guest-details-dialog/guest-details-dialog';
+import { GuestDetailsDialog } from '../guest-details-dialog/guest-details-dialog';
 
 /**
  * Guests of the booking form: the primary guest (the contact person) and

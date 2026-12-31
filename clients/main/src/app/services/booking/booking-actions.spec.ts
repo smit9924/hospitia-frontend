@@ -11,7 +11,8 @@ import { addDaysToIsoDate, todayIsoDate } from '../../utils/iso-date';
 import { Dialog } from '../dialog';
 import { Snackbar } from '../snackbar';
 import { Booking } from './booking';
-import { BookingActionResult, BookingActions } from './booking-actions';
+import { BookingActions } from './booking-actions';
+import { BookingActionResult } from '../../types/interfaces/booking';
 
 describe('BookingActions', () => {
   let actions: BookingActions;

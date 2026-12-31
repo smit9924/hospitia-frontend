@@ -10,11 +10,7 @@ import { Organization } from '../../../services/organization/organization';
 import { OrganizationListItem } from '../../../types/interfaces/organization';
 import { OrganizationReference } from '../../../types/interfaces/room-amenity';
 import { Searchbar } from '../../common/searchbar/searchbar';
-
-export interface AdminOrganizationSelectionDialogData {
-  /** Organization chosen earlier, shown as selected when the dialog opens. */
-  selectedOrganization: OrganizationReference | null;
-}
+import { AdminOrganizationSelectionDialogData } from '../../../types/interfaces/organization';
 
 /**
  * Dialog listing every active organization (searchable, paginated) for an

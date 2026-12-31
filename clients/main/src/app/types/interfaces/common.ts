@@ -45,3 +45,14 @@ export interface ContactNumberRequest {
   countryGuid: string;
   number: string;
 }
+
+/** A value with its display label (select options, chips). */
+export interface LabeledOption<T> {
+  value: T;
+  label: string;
+}
+
+export interface SnackbarMeta {
+  icon: string;
+  ariaRole: 'alert' | 'status';
+}

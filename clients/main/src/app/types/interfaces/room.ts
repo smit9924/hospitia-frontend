@@ -3,6 +3,7 @@ import { RoomOccupancy } from './booking';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationReference } from './room-amenity';
 import { RoomTypeOption } from './room-type';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type RoomSortBy = 'roomNumber' | 'floor' | 'createdAt' | 'updatedAt';
 
@@ -65,3 +66,55 @@ export interface RoomStatusUpdateRequest {
 export type RoomListQuery = PaginatedQuery<RoomSortBy>;
 
 export type RoomListResponse = PaginatedResponse<RoomListItem>;
+
+/** How a room status is labeled and drawn. */
+export interface RoomStatusOption {
+  value: RoomStatus;
+  label: string;
+  /** Global status chip modifier (see styles/_utils.scss). */
+  chipClass: string;
+  /** Registered svg icon shown with the status (see data/icon-list.ts). */
+  icon: string;
+  /** Status color class (`room-status--*` in styles/_utils.scss) for tiles, legend and dialog. */
+  statusClass: string;
+}
+
+export type RoomForm = FormGroup<{
+  organization: FormControl<OrganizationReference | null>;
+  roomNumber: FormControl<string>;
+  floor: FormControl<number | null>;
+  roomTypeGuid: FormControl<string | null>;
+  status: FormControl<RoomStatus>;
+  notes: FormControl<string>;
+}>;
+
+/** One building floor of the chart with its (filtered) rooms. */
+export interface RoomFloorRow {
+  floor: number;
+  label: string;
+  rooms: RoomFloorOverviewItem[];
+  availableCount: number;
+  /** True for the first basement row below above-ground rows (draws the ground line). */
+  startsBelowGround: boolean;
+}
+
+/** Count tile for one status (or the total). */
+export interface RoomStatusCount {
+  label: string;
+  icon: string;
+  count: number;
+  /** Share of the shown rooms, 0-100, rounded. */
+  percent: number;
+  statusClass: string;
+}
+
+/** Data passed to the room status dialog. */
+export interface RoomStatusDialogData {
+  room: RoomFloorOverviewItem;
+}
+
+/**
+ * `short` gives the listing label ("B5"); `description` explains it ("basement 5");
+ * `name` names it on its own, e.g. next to a room number ("Floor 2", "Ground", "B1").
+ */
+export type FloorLabelStyle = 'short' | 'description' | 'name';

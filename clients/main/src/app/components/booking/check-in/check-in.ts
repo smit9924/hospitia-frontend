@@ -16,7 +16,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { filter, finalize } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { getGuestMediaTypeOption } from '../../../data/media-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Booking } from '../../../services/booking/booking';
 import { Dialog } from '../../../services/dialog';
@@ -45,19 +44,12 @@ import { GenericSnackbarConfig } from '../../../types/models/common/generic-snac
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { checkMediaFile, mediaFileProblemMessage } from '../../../utils/media-file';
 import { Banner } from '../../common/banner/banner';
-import {
-  CameraCaptureDialog,
-  CameraCaptureDialogData,
-} from '../../common/camera-capture-dialog/camera-capture-dialog';
+import { CameraCaptureDialog } from '../../common/camera-capture-dialog/camera-capture-dialog';
 import { PageHeader } from '../../common/page-header/page-header';
 import { CheckInMediaSlot } from '../check-in-media-slot/check-in-media-slot';
-
-/** A guest card of the page with its capture slots. */
-interface CheckInGuest {
-  guest: BookingGuest;
-  isPrimary: boolean;
-  slots: CheckInSlot[];
-}
+import { getGuestMediaTypeOption } from '../../../utils/guest-media';
+import { CheckInGuest } from '../../../types/interfaces/check-in';
+import { CameraCaptureDialogData } from '../../../types/interfaces/media';
 
 /**
  * Guided check-in: staff capture a photo of every guest and an image of

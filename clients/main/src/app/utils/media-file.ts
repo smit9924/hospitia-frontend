@@ -1,16 +1,9 @@
-import {
-  JPEG,
-  MEDIA_MAX_FILE_SIZE_BYTES,
-  MediaFileType,
-  mediaFileTypes,
-  PDF,
-  PNG,
-  WEBP,
-} from '../data/media-options';
+import { JPEG, mediaFileTypes, PDF, PNG, WEBP } from '../data/media-options';
 import { MediaCategory } from '../types/enums/media';
+import { MediaFileProblem, MediaFileType } from '../types/interfaces/media';
 
-/** Why a file can't be used for a media category. */
-export type MediaFileProblem = 'empty' | 'tooLarge' | 'typeNotAllowed';
+/** Largest file the media library accepts (booking service `MEDIA_MAX_FILE_SIZE_BYTES`). */
+export const MEDIA_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Recognizes a file type from its first bytes (its signature), like the

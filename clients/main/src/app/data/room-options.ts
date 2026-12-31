@@ -1,16 +1,5 @@
 import { RoomStatus } from '../types/enums/room';
-
-/** How a room status is labeled and drawn. */
-export interface RoomStatusOption {
-  value: RoomStatus;
-  label: string;
-  /** Global status chip modifier (see styles/_utils.scss). */
-  chipClass: string;
-  /** Registered svg icon shown with the status (see data/icon-list.ts). */
-  icon: string;
-  /** Status color class (`room-status--*` in styles/_utils.scss) for tiles, legend and dialog. */
-  statusClass: string;
-}
+import { RoomStatusOption } from '../types/interfaces/room';
 
 /** Room statuses in the order offered in the room form and the floor chart. */
 export const roomStatusOptions: readonly RoomStatusOption[] = [
@@ -36,8 +25,3 @@ export const roomStatusOptions: readonly RoomStatusOption[] = [
     statusClass: 'room-status--out-of-service',
   },
 ];
-
-/** Looks up the label, icon and classes of a status. */
-export function getRoomStatusOption(status: RoomStatus): RoomStatusOption {
-  return roomStatusOptions.find((option) => option.value === status) ?? roomStatusOptions[0];
-}
