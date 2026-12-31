@@ -1,12 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-
-/** One selling point shown on the brand panel. */
-interface AuthBrandBenefit {
-  icon: string;
-  text: string;
-}
+import { AuthBrandBenefit } from '../../../types/interfaces/auth';
 
 /**
  * Branded frame for the sign-in and sign-up pages.

@@ -87,9 +87,16 @@ export const apiRoutes = {
     update: `${apiBaseUrls.booking}/booking/update`,
     availableRooms: `${apiBaseUrls.booking}/booking/available-rooms`,
     checkIn: `${apiBaseUrls.booking}/booking/check-in`,
+    replaceGuestMedia: `${apiBaseUrls.booking}/booking/guest-media/replace`,
     checkOut: `${apiBaseUrls.booking}/booking/check-out`,
     cancel: `${apiBaseUrls.booking}/booking/cancel`,
     todaySummary: `${apiBaseUrls.booking}/booking/today-summary`,
+  },
+
+  // Media library: uploads and authorized file content (never a public URL).
+  media: {
+    upload: `${apiBaseUrls.booking}/media/upload`,
+    content: `${apiBaseUrls.booking}/media/content`,
   },
 
   roomAmenity: {

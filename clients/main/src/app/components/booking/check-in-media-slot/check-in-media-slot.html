@@ -1,0 +1,107 @@
+<!-- Section: Media slot -->
+<div class="media-slot d-flex wrap align-center gap-16 p-16 rounded-12">
+  <!-- IMAGE: Slot thumbnail -->
+  <div
+    class="media-slot-thumbnail d-flex align-center justify-center shrink-0 rounded-8 overflow-hidden"
+  >
+    @if (slot().previewUrl; as previewUrl) {
+      <img class="w-100 h-100" [src]="previewUrl" [alt]="option().label" />
+    } @else if (isPdf()) {
+      <mat-icon svgIcon="document" aria-hidden="true" />
+    } @else {
+      <mat-icon aria-hidden="true" [svgIcon]="placeholderIcon()" />
+    }
+  </div>
+
+  <!-- TEXT: Slot label and state -->
+  <div class="media-slot-text d-flex flex-column gap-4 grow-1">
+    <p class="body-large font-weight-medium m-0">
+      {{ option().label }}
+      @if (slot().required) {
+        <span class="text-error" aria-hidden="true">*</span>
+        <span class="visually-hidden" i18n>(required)</span>
+      } @else {
+        <span class="body-small text-secondary" i18n>(optional)</span>
+      }
+    </p>
+    @if (slot().file; as file) {
+      <p class="body-small text-secondary m-0 wb-break-all">{{ file.name }}</p>
+    }
+    @switch (slot().uploadStatus) {
+      @case ('uploading') {
+        <mat-progress-bar
+          mode="determinate"
+          [value]="slot().uploadPercent"
+          [attr.aria-label]="uploadLabel()"
+        />
+      }
+      @case ('uploaded') {
+        <p class="body-small text-secondary m-0 d-flex align-center gap-4">
+          <mat-icon class="media-slot-status-icon" svgIcon="checkCircle" aria-hidden="true" />
+          <span i18n>Uploaded</span>
+        </p>
+      }
+    }
+    @if (slot().problem; as problem) {
+      <p class="body-small text-error m-0" role="alert">{{ problem }}</p>
+    }
+  </div>
+
+  <!-- Section: Slot actions -->
+  <div class="d-flex wrap align-center gap-8">
+    @if (slot().uploadStatus === 'failed') {
+      <!-- BUTTON: Retry upload -->
+      <button matButton="outlined" type="button" [disabled]="disabled()" (click)="retry.emit()">
+        <mat-icon svgIcon="retake" aria-hidden="true" />
+        <span i18n>Retry</span>
+      </button>
+    }
+    @if (canUseCamera()) {
+      <!-- BUTTON: Take photo -->
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="takePhotoLabel()"
+        (click)="takePhoto.emit()"
+      >
+        <mat-icon svgIcon="photoCamera" aria-hidden="true" />
+        <span>{{ slot().file ? retakeText : takeText }}</span>
+      </button>
+    }
+    <!-- BUTTON: Upload file -->
+    <input
+      #fileInput
+      class="visually-hidden"
+      type="file"
+      tabindex="-1"
+      [id]="inputId()"
+      [accept]="accept()"
+      [attr.aria-label]="uploadLabel()"
+      [disabled]="disabled()"
+      (change)="onFileInput($event)"
+    />
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="disabled()"
+      [attr.aria-label]="uploadLabel()"
+      (click)="fileInput.click()"
+    >
+      <mat-icon svgIcon="upload" aria-hidden="true" />
+      <span>{{ uploadText }}</span>
+    </button>
+    @if (slot().file && !slot().mediaGuid) {
+      <!-- BUTTON: Remove file -->
+      <button
+        matIconButton
+        type="button"
+        [disabled]="disabled()"
+        [attr.aria-label]="removeLabel()"
+        (click)="remove.emit()"
+      >
+        <mat-icon svgIcon="delete" aria-hidden="true" />
+      </button>
+    }
+  </div>
+</div>

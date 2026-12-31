@@ -9,7 +9,6 @@ import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { filter, finalize, switchMap } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { getRoomStatusOption, RoomStatusOption } from '../../../data/room-status-options';
 import { CustomMatTooltip } from '../../../directives/custom-mat-tooltip/custom-mat-tooltip';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Dialog } from '../../../services/dialog';
@@ -21,11 +20,12 @@ import { GenericSnackbarDuration, GenericSnackbarType } from '../../../types/enu
 import { ErrorCodes } from '../../../types/enums/error-codes';
 import { RoomStatus } from '../../../types/enums/room';
 import { ApiErrorResponse } from '../../../types/interfaces/common';
-import { RoomListItem, RoomSortBy } from '../../../types/interfaces/room';
+import { RoomListItem, RoomSortBy, RoomStatusOption } from '../../../types/interfaces/room';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { PageHeader } from '../../common/page-header/page-header';
 import { Searchbar } from '../../common/searchbar/searchbar';
+import { getRoomStatusOption } from '../../../utils/room';
 
 const DEFAULT_SORT_BY: RoomSortBy = 'roomNumber';
 

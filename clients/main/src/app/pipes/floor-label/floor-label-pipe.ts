@@ -1,10 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-
-/**
- * `short` gives the listing label ("B5"); `description` explains it ("basement 5");
- * `name` names it on its own, e.g. next to a room number ("Floor 2", "Ground", "B1").
- */
-export type FloorLabelStyle = 'short' | 'description' | 'name';
+import { FloorLabelStyle } from '../../types/interfaces/room';
 
 /**
  * Short floor label used across the app: 0 is "Ground", a negative floor is

@@ -1,0 +1,22 @@
+// Camera view: a 4:3 frame that keeps its size while starting, live and captured.
+.camera-frame {
+  aspect-ratio: 4 / 3;
+  background: var(--mat-sys-surface-container-highest);
+}
+
+.camera-media {
+  display: block;
+  object-fit: contain;
+  background: var(--mat-sys-inverse-surface);
+}
+
+// The video element stays in the page while starting so its stream can attach.
+.camera-media--hidden {
+  visibility: hidden;
+}
+
+.camera-overlay {
+  inset: 0;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-highest);
+}

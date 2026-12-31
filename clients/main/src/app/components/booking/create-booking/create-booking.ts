@@ -67,20 +67,12 @@ import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
 import { OrganizationSelectionField } from '../../organization/organization-selection-field/organization-selection-field';
 import { BookingGuestsSection } from '../booking-guests-section/booking-guests-section';
+import { StayForm } from '../../../types/interfaces/booking';
 
 /** Limits shared with the backend (booking service `Booking` model and rules). */
 const MAX_NIGHTS = 90;
 const MAX_DAYS_AHEAD = 730;
 const NOTES_MAX_LENGTH = 1000;
-
-type StayForm = FormGroup<{
-  organization: FormControl<OrganizationReference | null>;
-  checkInDate: FormControl<Date | null>;
-  checkOutDate: FormControl<Date | null>;
-  roomGuid: FormControl<string | null>;
-  notes: FormControl<string>;
-  recordAsCompletedStay: FormControl<boolean>;
-}>;
 
 /** Checks the stay length: at least one night and at most 90. */
 function stayLengthValidator(group: AbstractControl): ValidationErrors | null {

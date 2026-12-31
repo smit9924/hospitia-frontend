@@ -1,9 +1,13 @@
 import { UserType } from '../enums/auth';
 import { BookingAction, BookingStatus, Gender, IdProofType } from '../enums/booking';
+import { GuestMediaType } from '../enums/media';
 import { AddressInput, ContactNumber, ContactNumberRequest } from './common';
 import { CurrencyUnitOption } from './currency-unit';
 import { PaginatedResponse } from './pagination';
 import { OrganizationReference } from './room-amenity';
+import { Params } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
+import { CountryReference } from './country';
 
 /** Public reference to a user (e.g. who booked or checked in). */
 export interface UserReference {
@@ -46,9 +50,25 @@ export interface BookingGuestInput {
   addressSameAsPrimary: boolean;
 }
 
+/**
+ * A guest's current photo or ID image. The file is read through the media
+ * content endpoint by `guid`; there is never a URL.
+ */
+export interface GuestMedia {
+  guid: string;
+  mediaType: GuestMediaType;
+  originalFileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+  uploadedBy: UserReference | null;
+}
+
 /** A saved guest; `idProofNumber` is masked except in the booking details. */
 export interface BookingGuest extends BookingGuestInput {
   guid: string;
+  /** Current photo and ID images; filled in the booking details only. */
+  media?: GuestMedia[];
 }
 
 /** The primary guest as shown in the listing (ID number masked). */
@@ -184,3 +204,122 @@ export interface RoomOccupancy {
   isArriving: boolean;
   isDeparting: boolean;
 }
+
+/** An uploaded file to link to a guest as their photo, ID front or ID back. */
+export interface GuestMediaInput {
+  guestGuid: string;
+  mediaType: GuestMediaType;
+  mediaGuid: string;
+}
+
+/** Checks in the booking identified by `guid` with the guests' photos and ID images. */
+export interface BookingCheckInRequest {
+  guid: string;
+  media: GuestMediaInput[];
+}
+
+/** Replaces (or adds) a guest's photo, ID front or ID back while the booking is checked in. */
+export interface GuestMediaReplaceRequest extends GuestMediaInput {
+  /** The booking's GUID. */
+  guid: string;
+}
+
+/** How a booking status is labeled and drawn. */
+export interface BookingStatusOption {
+  value: BookingStatus;
+  label: string;
+  /** Global status chip modifier (see styles/_utils.scss). */
+  chipClass: string;
+}
+
+/** Data passed to the cancel booking dialog. */
+export interface BookingCancelDialogData {
+  reference: string;
+}
+
+/** Result of the cancel booking dialog when the user confirms. */
+export interface BookingCancelDialogResult {
+  reason: string | null;
+}
+
+/** One step of the booking's history, e.g. "Checked in by Asha Rao". */
+export interface BookingTimelineEntry {
+  label: string;
+  at: string;
+  by: string | null;
+  note?: string | null;
+}
+
+/** One "today" tile: a count and the listing filters that show those bookings. */
+export interface BookingTodayTile {
+  label: string;
+  description: string;
+  icon: string;
+  count: number;
+  queryParams: Params;
+}
+
+export type StayForm = FormGroup<{
+  organization: FormControl<OrganizationReference | null>;
+  checkInDate: FormControl<Date | null>;
+  checkOutDate: FormControl<Date | null>;
+  roomGuid: FormControl<string | null>;
+  notes: FormControl<string>;
+  recordAsCompletedStay: FormControl<boolean>;
+}>;
+
+/** Data passed to the guest dialog. */
+export interface GuestDetailsDialogData {
+  /** The guest to edit; absent when adding a guest. */
+  guest?: BookingGuestInput;
+  /**
+   * The primary guest also needs a phone number and always an ID proof.
+   * Secondary guests need an ID proof unless they are under 5 on the check-in date.
+   */
+  isPrimary: boolean;
+  /** The booking's check-in date; the age for the ID proof rule is measured on it (today when null). */
+  checkInDate?: Date | null;
+  /**
+   * The primary guest's address, offered to secondary guests through
+   * "Address same as primary guest"; null when no primary guest is added yet.
+   */
+  primaryAddress?: AddressInput | null;
+}
+
+export type GuestAddressForm = FormGroup<{
+  addressLine1: FormControl<string>;
+  addressLine2: FormControl<string>;
+  landmark: FormControl<string>;
+  city: FormControl<string>;
+  state: FormControl<string>;
+  country: FormControl<string>;
+  postalCode: FormControl<string>;
+}>;
+
+export type GuestForm = FormGroup<{
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  gender: FormControl<Gender | null>;
+  dateOfBirth: FormControl<Date | null>;
+  country: FormControl<CountryReference | null>;
+  phone: FormControl<string>;
+  email: FormControl<string>;
+  idProofType: FormControl<IdProofType | null>;
+  idProofNumber: FormControl<string>;
+  address: GuestAddressForm;
+  addressSameAsPrimary: FormControl<boolean>;
+}>;
+
+/** The booking fields the lifecycle actions need. */
+export interface BookingActionTarget {
+  guid: string;
+  reference: string;
+  checkOutDate: string;
+}
+
+/**
+ * Outcome of a lifecycle action: the updated booking, or `null` when it
+ * failed (the booking may have changed elsewhere, so callers reload it).
+ * Nothing is emitted when the user dismisses the confirmation.
+ */
+export type BookingActionResult = BookingDetail | null;

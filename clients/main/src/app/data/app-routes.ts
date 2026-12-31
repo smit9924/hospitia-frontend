@@ -61,6 +61,7 @@ export const appRoutes = {
   bookingListing: '/booking/listing',
   createBooking: '/booking/create',
   bookingDetails: '/booking/details',
+  bookingCheckIn: '/booking/check-in',
   // *** End Organization ***
 
   // Currency units

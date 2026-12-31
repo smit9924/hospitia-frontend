@@ -20,7 +20,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { filter, finalize, Observable } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import { roomStatusOptions } from '../../../data/room-status-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Dialog } from '../../../services/dialog';
 import { Profile } from '../../../services/profile';
@@ -44,6 +43,8 @@ import { GenericSnackbarConfigData } from '../../../types/models/common/generic-
 import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
 import { OrganizationSelectionField } from '../../organization/organization-selection-field/organization-selection-field';
+import { roomStatusOptions } from '../../../data/room-options';
+import { RoomForm } from '../../../types/interfaces/room';
 
 /** Limits shared with the backend (booking service `Room` model). */
 const ROOM_NUMBER_MAX_LENGTH = 20;
@@ -69,15 +70,6 @@ function roomNumberCharactersValidator(control: AbstractControl<string>): Valida
     ? null
     : { roomNumberCharacters: true };
 }
-
-type RoomForm = FormGroup<{
-  organization: FormControl<OrganizationReference | null>;
-  roomNumber: FormControl<string>;
-  floor: FormControl<number | null>;
-  roomTypeGuid: FormControl<string | null>;
-  status: FormControl<RoomStatus>;
-  notes: FormControl<string>;
-}>;
 
 /**
  * Page to create a room, or edit one when the route has a `guid` query

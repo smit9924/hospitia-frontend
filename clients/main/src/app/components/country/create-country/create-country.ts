@@ -1,4 +1,5 @@
 import { DecimalPipe } from '@angular/common';
+import { appConstants } from '../../../data/app-constants';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,11 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, finalize, merge, Observable } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import {
-  DIAL_CODE_PATTERN,
-  DIGITS_PATTERN,
-  maxDigitsValidator,
-} from '../../../directives/validators/max-digits/max-digits';
+import { maxDigitsValidator } from '../../../directives/validators/max-digits/max-digits';
 import { Country } from '../../../services/country/country';
 import { Dialog } from '../../../services/dialog';
 import { Snackbar } from '../../../services/snackbar';
@@ -36,19 +33,12 @@ import { GenericSnackbarConfigData } from '../../../types/models/common/generic-
 import { formatDigitRange } from '../../../utils/contact-number';
 import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
+import { CountryForm } from '../../../types/interfaces/country';
 
 /** Limits shared with the backend (booking service `Country` model). */
 const NAME_MAX_LENGTH = 100;
 /** ISO 3166-1 alpha-2 code: two letters (stored uppercase). */
 const ISO_CODE_PATTERN = /^[A-Za-z]{2}$/;
-
-type CountryForm = FormGroup<{
-  name: FormControl<string>;
-  isoCode: FormControl<string>;
-  dialCode: FormControl<string>;
-  minDigits: FormControl<string>;
-  maxDigits: FormControl<string>;
-}>;
 
 /**
  * Admin form to create a country, or edit one when the route has a
@@ -117,15 +107,25 @@ export class CreateCountry implements OnInit {
     }),
     dialCode: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(DIAL_CODE_PATTERN)],
+      validators: [
+        Validators.required,
+        Validators.pattern(appConstants.contactNumber.dialCodePattern),
+      ],
     }),
     minDigits: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(DIGITS_PATTERN)],
+      validators: [
+        Validators.required,
+        Validators.pattern(appConstants.contactNumber.digitsPattern),
+      ],
     }),
     maxDigits: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(DIGITS_PATTERN), maxDigitsValidator()],
+      validators: [
+        Validators.required,
+        Validators.pattern(appConstants.contactNumber.digitsPattern),
+        maxDigitsValidator(),
+      ],
     }),
   });
 

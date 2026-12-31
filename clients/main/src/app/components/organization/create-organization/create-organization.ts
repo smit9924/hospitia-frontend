@@ -47,20 +47,7 @@ import {
 } from '../../../types/interfaces/organization';
 import { OrganizationTypeListItem } from '../../../types/interfaces/organization-type';
 import { UserListItem } from '../../../types/interfaces/users';
-
-type OrganizationForm = FormGroup<{
-  name: FormControl<string>;
-  description: FormControl<string>;
-  organizationTypeGuid: FormControl<string>;
-  isActive: FormControl<boolean>;
-  addressLine1: FormControl<string>;
-  addressLine2: FormControl<string>;
-  landmark: FormControl<string>;
-  city: FormControl<string>;
-  state: FormControl<string>;
-  country: FormControl<string>;
-  postalCode: FormControl<string>;
-}>;
+import { OrganizationForm } from '../../../types/interfaces/organization';
 
 @Component({
   selector: 'app-create-organization',

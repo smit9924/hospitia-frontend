@@ -28,16 +28,8 @@ import { ApiErrorResponse } from '../../../types/interfaces/common';
 import { OrganizationReference, RoomAmenityListItem } from '../../../types/interfaces/room-amenity';
 import { Banner } from '../../common/banner/banner';
 import { OrganizationSelectionField } from '../../organization/organization-selection-field/organization-selection-field';
-
-/** Whether an admin's new amenity is offered to everyone or to one organization. */
-type AmenityAvailability = 'default' | 'organization';
-
-type RoomAmenityFormGroup = FormGroup<{
-  name: FormControl<string>;
-  description: FormControl<string>;
-  availability: FormControl<AmenityAvailability>;
-  organization: FormControl<OrganizationReference | null>;
-}>;
+import { AmenityAvailability } from '../../../types/interfaces/room-amenity';
+import { RoomAmenityFormGroup } from '../../../types/interfaces/room-amenity';
 
 /**
  * Create/edit form for one room amenity, shared by the amenity page and the

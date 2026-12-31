@@ -28,13 +28,7 @@ import {
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { UserCreateRequest, UserUpdateRequest } from '../../../types/interfaces/users';
-
-type CustomerForm = FormGroup<{
-  firstName: FormControl<string>;
-  lastName: FormControl<string>;
-  username: FormControl<string>;
-  email: FormControl<string>;
-}>;
+import { CustomerForm } from '../../../types/interfaces/users';
 
 @Component({
   selector: 'app-create-customer',

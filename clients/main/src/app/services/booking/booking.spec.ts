@@ -1,3 +1,4 @@
+import { GuestMediaType } from '../../types/enums/media';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -78,15 +79,40 @@ describe('Booking', () => {
     request.flush([]);
   });
 
-  it.each([
-    ['checkIn', apiRoutes.booking.checkIn],
-    ['checkOut', apiRoutes.booking.checkOut],
-  ] as const)('%s posts the booking guid', (method, url) => {
-    service[method]('booking-1').subscribe();
+  it('checkOut posts the booking guid', () => {
+    service.checkOut('booking-1').subscribe();
 
-    const request = httpTesting.expectOne(url);
+    const request = httpTesting.expectOne(apiRoutes.booking.checkOut);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ guid: 'booking-1' });
+    request.flush({});
+  });
+
+  it('checks in with the uploaded guest media', () => {
+    const media = [
+      { guestGuid: 'g1', mediaType: GuestMediaType.GUEST_PHOTO, mediaGuid: 'm1' },
+      { guestGuid: 'g1', mediaType: GuestMediaType.ID_PROOF_FRONT, mediaGuid: 'm2' },
+    ];
+    service.checkIn({ guid: 'booking-1', media }).subscribe();
+
+    const request = httpTesting.expectOne(apiRoutes.booking.checkIn);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ guid: 'booking-1', media });
+    request.flush({});
+  });
+
+  it('replaces a guest photo or ID image', () => {
+    const payload = {
+      guid: 'booking-1',
+      guestGuid: 'g1',
+      mediaType: GuestMediaType.ID_PROOF_BACK,
+      mediaGuid: 'm3',
+    };
+    service.replaceGuestMedia(payload).subscribe();
+
+    const request = httpTesting.expectOne(apiRoutes.booking.replaceGuestMedia);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
     request.flush({});
   });
 

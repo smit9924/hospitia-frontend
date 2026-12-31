@@ -4,19 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { BookingCancelDialogData } from '../../../types/interfaces/booking';
+import { BookingCancelDialogResult } from '../../../types/interfaces/booking';
 
 /** Limit shared with the backend (booking service `Booking.cancellation_reason`). */
 export const CANCELLATION_REASON_MAX_LENGTH = 500;
-
-/** Data passed to the cancel booking dialog. */
-export interface BookingCancelDialogData {
-  reference: string;
-}
-
-/** Result of the cancel booking dialog when the user confirms. */
-export interface BookingCancelDialogResult {
-  reason: string | null;
-}
 
 /**
  * Asks to confirm cancelling a booking, with an optional reason that is

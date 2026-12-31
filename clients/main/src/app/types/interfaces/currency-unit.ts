@@ -1,4 +1,5 @@
 import { PaginatedQuery, PaginatedResponse } from './pagination';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type CurrencyUnitSortBy =
   | 'currencyCode'
@@ -44,3 +45,10 @@ export interface CurrencyUnitUpdateRequest extends CurrencyUnitCreateRequest {
 export type CurrencyUnitListQuery = PaginatedQuery<CurrencyUnitSortBy>;
 
 export type CurrencyUnitListResponse = PaginatedResponse<CurrencyUnitListItem>;
+
+export type CurrencyUnitForm = FormGroup<{
+  currencyCode: FormControl<string>;
+  numericCode: FormControl<string>;
+  currencyName: FormControl<string>;
+  minorUnit: FormControl<number | null>;
+}>;

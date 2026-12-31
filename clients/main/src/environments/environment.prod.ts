@@ -11,4 +11,3 @@ export const environment = {
   accountSetupMaxRetries: 10,
   accountSetupRetryIntervalSeconds: 1,
 };
-

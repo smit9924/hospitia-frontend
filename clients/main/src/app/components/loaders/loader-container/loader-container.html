@@ -5,6 +5,13 @@
     <!-- Loader: Setting up your account -->
     <app-account-setup-loader />
   </div>
+} @else if (loaderService.progress(); as progress) {
+  <div
+    class="loader-backdrop position-fixed top-0 left-0 w-100 h-100 d-flex justify-center align-center"
+  >
+    <!-- Loader: Multi-step progress -->
+    <app-progress-loader [state]="progress" />
+  </div>
 } @else if (loaderService.loading()) {
   <div
     class="loader-backdrop position-fixed top-0 left-0 w-100 h-100 d-flex justify-center align-center"
