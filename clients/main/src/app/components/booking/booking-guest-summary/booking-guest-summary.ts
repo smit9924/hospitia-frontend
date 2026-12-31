@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { getGenderLabel, getIdProofTypeLabel } from '../../../data/booking-options';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
 import { formatAddress } from '../../../utils/address';
 import { formatContactNumber } from '../../../utils/contact-number';
 import { ageOn, todayIsoDate } from '../../../utils/iso-date';
+import { getGenderLabel, getIdProofTypeLabel } from '../../../utils/booking';
 
 /**
  * One guest of a booking as a compact card: name, gender, age, contact,

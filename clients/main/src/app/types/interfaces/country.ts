@@ -1,4 +1,5 @@
 import { PaginatedQuery, PaginatedResponse } from './pagination';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type CountrySortBy = 'name' | 'isoCode' | 'dialCode' | 'createdAt' | 'updatedAt';
 
@@ -40,3 +41,11 @@ export interface CountryUpdateRequest extends CountryCreateRequest {
 export type CountryListQuery = PaginatedQuery<CountrySortBy>;
 
 export type CountryListResponse = PaginatedResponse<CountryListItem>;
+
+export type CountryForm = FormGroup<{
+  name: FormControl<string>;
+  isoCode: FormControl<string>;
+  dialCode: FormControl<string>;
+  minDigits: FormControl<string>;
+  maxDigits: FormControl<string>;
+}>;

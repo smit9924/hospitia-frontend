@@ -5,21 +5,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { appRoutes } from '../../../data/app-routes';
-import { BookingStatusOption, getBookingStatusOption } from '../../../data/booking-options';
-import {
-  getRoomStatusOption,
-  RoomStatusOption,
-  roomStatusOptions,
-} from '../../../data/room-status-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { BookingStatus } from '../../../types/enums/booking';
 import { RoomStatus } from '../../../types/enums/room';
-import { RoomFloorOverviewItem } from '../../../types/interfaces/room';
-
-/** Data passed to the room status dialog. */
-export interface RoomStatusDialogData {
-  room: RoomFloorOverviewItem;
-}
+import { RoomStatusOption } from '../../../types/interfaces/room';
+import { BookingStatusOption } from '../../../types/interfaces/booking';
+import { getBookingStatusOption } from '../../../utils/booking';
+import { getRoomStatusOption } from '../../../utils/room';
+import { roomStatusOptions } from '../../../data/room-options';
+import { RoomStatusDialogData } from '../../../types/interfaces/room';
 
 /**
  * Details of one room from the dashboard floor chart, with quick status

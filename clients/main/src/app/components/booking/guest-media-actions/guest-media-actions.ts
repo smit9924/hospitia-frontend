@@ -14,11 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { filter, last, switchMap } from 'rxjs';
-import {
-  getGuestMediaTypeOption,
-  GuestMediaTypeOption,
-  guestMediaTypeOptions,
-} from '../../../data/media-options';
+import { guestMediaTypeOptions } from '../../../data/media-options';
 import { Booking } from '../../../services/booking/booking';
 import { FilePreview } from '../../../services/file-preview/file-preview';
 import { Media } from '../../../services/media/media';
@@ -36,10 +32,9 @@ import {
   mediaAcceptAttribute,
   mediaFileProblemMessage,
 } from '../../../utils/media-file';
-import {
-  CameraCaptureDialog,
-  CameraCaptureDialogData,
-} from '../../common/camera-capture-dialog/camera-capture-dialog';
+import { CameraCaptureDialog } from '../../common/camera-capture-dialog/camera-capture-dialog';
+import { getGuestMediaTypeOption } from '../../../utils/guest-media';
+import { CameraCaptureDialogData, GuestMediaTypeOption } from '../../../types/interfaces/media';
 
 /**
  * A guest's photo and ID images on the booking details: "View photo" and

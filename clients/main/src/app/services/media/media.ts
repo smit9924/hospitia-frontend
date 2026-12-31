@@ -8,13 +8,7 @@ import {
   MediaUploadRequest,
   MediaUploadResult,
 } from '../../types/interfaces/media';
-
-/** A stored file's details, as listed by a feature (e.g. a guest's photo). */
-export interface StoredMediaReference {
-  guid: string;
-  originalFileName: string;
-  contentType: string;
-}
+import { StoredMediaReference } from '../../types/interfaces/media';
 
 /**
  * HTTP client for the media library: uploads files and reads them back.

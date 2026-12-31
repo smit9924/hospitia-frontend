@@ -1,4 +1,5 @@
 import { GuestMediaType, MediaSource } from '../enums/media';
+import { BookingGuest } from './booking';
 
 /** Where a slot's file is in the upload. */
 export type CheckInUploadStatus = 'idle' | 'uploading' | 'uploaded' | 'failed';
@@ -25,4 +26,11 @@ export interface CheckInSlot {
   uploadPercent: number;
   /** Set once uploaded, so a retry never sends the file again. */
   mediaGuid: string | null;
+}
+
+/** A guest card of the page with its capture slots. */
+export interface CheckInGuest {
+  guest: BookingGuest;
+  isPrimary: boolean;
+  slots: CheckInSlot[];
 }

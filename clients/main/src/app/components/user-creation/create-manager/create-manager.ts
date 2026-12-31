@@ -48,17 +48,8 @@ import { GenericSnackbarConfig } from '../../../types/models/common/generic-snac
 import { UserType } from '../../../types/enums/auth';
 import { OrganizationListItem } from '../../../types/interfaces/organization';
 import { ManagerCreateRequest, UserUpdateRequest } from '../../../types/interfaces/users';
-
-/** Text typed into the organization search, or the organization picked from it. */
-type OrganizationFieldValue = OrganizationListItem | string | null;
-
-type ManagerForm = FormGroup<{
-  firstName: FormControl<string>;
-  lastName: FormControl<string>;
-  username: FormControl<string>;
-  email: FormControl<string>;
-  organization: FormControl<OrganizationFieldValue>;
-}>;
+import { OrganizationFieldValue } from '../../../types/interfaces/users';
+import { ManagerForm } from '../../../types/interfaces/users';
 
 /** Valid only once an organization has been picked from the suggestions. */
 function organizationSelectedValidator(control: AbstractControl): ValidationErrors | null {

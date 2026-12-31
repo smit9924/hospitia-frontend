@@ -1,6 +1,8 @@
 import { AddressDto, AddressInput } from './common';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationTypeListItem } from './organization-type';
+import { OrganizationReference } from './room-amenity';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type OrganizationSortBy = 'name' | 'createdAt' | 'updatedAt';
 
@@ -92,3 +94,22 @@ export type ActiveOrganizationResolution =
 export interface OrganizationSelectionDialogData {
   organizations: OrganizationMembershipSummary[];
 }
+
+export interface AdminOrganizationSelectionDialogData {
+  /** Organization chosen earlier, shown as selected when the dialog opens. */
+  selectedOrganization: OrganizationReference | null;
+}
+
+export type OrganizationForm = FormGroup<{
+  name: FormControl<string>;
+  description: FormControl<string>;
+  organizationTypeGuid: FormControl<string>;
+  isActive: FormControl<boolean>;
+  addressLine1: FormControl<string>;
+  addressLine2: FormControl<string>;
+  landmark: FormControl<string>;
+  city: FormControl<string>;
+  state: FormControl<string>;
+  country: FormControl<string>;
+  postalCode: FormControl<string>;
+}>;

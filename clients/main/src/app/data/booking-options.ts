@@ -1,12 +1,6 @@
 import { BookingStatus, Gender, IdProofType } from '../types/enums/booking';
-
-/** How a booking status is labeled and drawn. */
-export interface BookingStatusOption {
-  value: BookingStatus;
-  label: string;
-  /** Global status chip modifier (see styles/_utils.scss). */
-  chipClass: string;
-}
+import { BookingStatusOption } from '../types/interfaces/booking';
+import { LabeledOption } from '../types/interfaces/common';
 
 /** Booking statuses in lifecycle order (listing filter and chips). */
 export const bookingStatusOptions: readonly BookingStatusOption[] = [
@@ -32,16 +26,6 @@ export const bookingStatusOptions: readonly BookingStatusOption[] = [
   },
 ];
 
-/** Looks up the label and chip class of a booking status. */
-export function getBookingStatusOption(status: BookingStatus): BookingStatusOption {
-  return bookingStatusOptions.find((option) => option.value === status) ?? bookingStatusOptions[0];
-}
-
-export interface LabeledOption<T> {
-  value: T;
-  label: string;
-}
-
 /** Genders offered in the guest form. */
 export const genderOptions: readonly LabeledOption<Gender>[] = [
   { value: Gender.FEMALE, label: $localize`Female` },
@@ -57,13 +41,3 @@ export const idProofTypeOptions: readonly LabeledOption<IdProofType>[] = [
   { value: IdProofType.VOTER_ID, label: $localize`Voter ID` },
   { value: IdProofType.OTHER, label: $localize`Other` },
 ];
-
-/** Label of a gender, e.g. "Female". */
-export function getGenderLabel(gender: Gender): string {
-  return genderOptions.find((option) => option.value === gender)?.label ?? gender;
-}
-
-/** Label of an identity document type, e.g. "Passport". */
-export function getIdProofTypeLabel(idProofType: IdProofType): string {
-  return idProofTypeOptions.find((option) => option.value === idProofType)?.label ?? idProofType;
-}

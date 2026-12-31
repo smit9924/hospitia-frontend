@@ -39,6 +39,7 @@ import { ApiErrorResponse } from '../../../types/interfaces/common';
 import { CurrencyUnitOption } from '../../../types/interfaces/currency-unit';
 import {
   OrganizationReference,
+  RoomAmenityDialogData,
   RoomAmenityListItem,
   RoomAmenityOption,
 } from '../../../types/interfaces/room-amenity';
@@ -48,10 +49,8 @@ import { GenericSnackbarConfigData } from '../../../types/models/common/generic-
 import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
 import { OrganizationSelectionField } from '../../organization/organization-selection-field/organization-selection-field';
-import {
-  RoomAmenityDialog,
-  RoomAmenityDialogData,
-} from '../../room-amenity/room-amenity-dialog/room-amenity-dialog';
+import { RoomAmenityDialog } from '../../room-amenity/room-amenity-dialog/room-amenity-dialog';
+import { RoomTypeForm } from '../../../types/interfaces/room-type';
 
 /** Limits shared with the backend (booking service `RoomType` model). */
 const MIN_CAPACITY = 1;
@@ -64,15 +63,6 @@ function wholeNumberValidator(control: AbstractControl<number | null>): Validati
   const value = control.value;
   return value === null || Number.isInteger(value) ? null : { wholeNumber: true };
 }
-
-type RoomTypeForm = FormGroup<{
-  organization: FormControl<OrganizationReference | null>;
-  name: FormControl<string>;
-  description: FormControl<string>;
-  capacity: FormControl<number | null>;
-  costPerNight: FormControl<string>;
-  currencyUnitGuid: FormControl<string | null>;
-}>;
 
 /**
  * Page to create a room type, or edit one when the route has a `guid`

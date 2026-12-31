@@ -1,4 +1,5 @@
 import { PaginatedQuery, PaginatedResponse } from './pagination';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type OrganizationTypeSortBy = 'name' | 'createdAt' | 'updatedAt';
 
@@ -19,3 +20,8 @@ export interface OrganizationTypeUpsertRequest {
 export type OrganizationTypeListQuery = PaginatedQuery<OrganizationTypeSortBy>;
 
 export type OrganizationTypeListResponse = PaginatedResponse<OrganizationTypeListItem>;
+
+export type OrganizationTypeForm = FormGroup<{
+  name: FormControl<string>;
+  description: FormControl<string>;
+}>;

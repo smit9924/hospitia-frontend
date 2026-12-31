@@ -4,10 +4,8 @@ import { FormControl, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { OrganizationReference } from '../../../types/interfaces/room-amenity';
-import {
-  AdminOrganizationSelectionDialog,
-  AdminOrganizationSelectionDialogData,
-} from '../admin-organization-selection-dialog/admin-organization-selection-dialog';
+import { AdminOrganizationSelectionDialog } from '../admin-organization-selection-dialog/admin-organization-selection-dialog';
+import { AdminOrganizationSelectionDialogData } from '../../../types/interfaces/organization';
 
 /** Gives every field instance unique element IDs for its ARIA references. */
 let nextFieldId = 0;

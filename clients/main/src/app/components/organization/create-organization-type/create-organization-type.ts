@@ -25,11 +25,7 @@ import {
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { OrganizationTypeUpsertRequest } from '../../../types/interfaces/organization-type';
-
-type OrganizationTypeForm = FormGroup<{
-  name: FormControl<string>;
-  description: FormControl<string>;
-}>;
+import { OrganizationTypeForm } from '../../../types/interfaces/organization-type';
 
 @Component({
   selector: 'app-create-organization-type',

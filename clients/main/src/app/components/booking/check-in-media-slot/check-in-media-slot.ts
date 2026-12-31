@@ -2,10 +2,10 @@ import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { getGuestMediaTypeOption } from '../../../data/media-options';
 import { MediaCategory } from '../../../types/enums/media';
 import { CheckInSlot } from '../../../types/interfaces/check-in';
 import { mediaAcceptAttribute } from '../../../utils/media-file';
+import { getGuestMediaTypeOption } from '../../../utils/guest-media';
 
 /**
  * One capture slot of the check-in page (a guest's photo, ID front or ID

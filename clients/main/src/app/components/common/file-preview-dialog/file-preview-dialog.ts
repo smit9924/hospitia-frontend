@@ -15,18 +15,8 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { Subscription } from 'rxjs';
-import { FilePreviewSource } from '../../../types/interfaces/media';
-
-/** Data passed to the preview dialog. */
-export interface FilePreviewDialogData {
-  /** Files to preview; with several, a switch (e.g. Front / Back) is shown. */
-  sources: FilePreviewSource[];
-  /** Index of the file shown first. */
-  initialIndex?: number;
-}
-
-/** How a file is shown. */
-type PreviewKind = 'image' | 'pdf' | 'unsupported';
+import { FilePreviewDialogData } from '../../../types/interfaces/media';
+import { FilePreviewKind } from '../../../types/interfaces/media';
 
 const ZOOM_STEP = 0.25;
 const MIN_ZOOM = 0.5;
@@ -52,7 +42,7 @@ export class FilePreviewDialog implements OnInit {
 
   protected readonly index = signal(this.data.initialIndex ?? 0);
   protected readonly source = computed(() => this.data.sources[this.index()]);
-  protected readonly kind = computed((): PreviewKind => kindOf(this.source().contentType));
+  protected readonly kind = computed((): FilePreviewKind => kindOf(this.source().contentType));
   protected readonly isLoading = signal(true);
   protected readonly hasError = signal(false);
   protected readonly objectUrl = signal<string | null>(null);
@@ -222,7 +212,7 @@ export class FilePreviewDialog implements OnInit {
   }
 }
 
-function kindOf(contentType: string): PreviewKind {
+function kindOf(contentType: string): FilePreviewKind {
   if (contentType.startsWith('image/')) {
     return 'image';
   }

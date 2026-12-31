@@ -6,11 +6,7 @@ import { GenericSnackbarConfigData } from '../../../types/models/common/generic-
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
-
-interface SnackbarMeta {
-  icon: string;
-  ariaRole: 'alert' | 'status';
-}
+import { SnackbarMeta } from '../../../types/interfaces/common';
 
 const TYPE_META: Record<GenericSnackbarType, SnackbarMeta> = {
   [GenericSnackbarType.DEFAULT]: { icon: 'notificationAdd', ariaRole: 'status' },

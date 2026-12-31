@@ -3,15 +3,15 @@ import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { catchError, filter, map, Observable, of, switchMap, tap } from 'rxjs';
-import {
-  BookingCancelDialog,
-  BookingCancelDialogData,
-  BookingCancelDialogResult,
-} from '../../components/booking/booking-cancel-dialog/booking-cancel-dialog';
+import { BookingCancelDialog } from '../../components/booking/booking-cancel-dialog/booking-cancel-dialog';
 import { appRoutes } from '../../data/app-routes';
 import { GenericSnackbarDuration, GenericSnackbarType } from '../../types/enums/common';
 import { ErrorCodes } from '../../types/enums/error-codes';
-import { BookingDetail } from '../../types/interfaces/booking';
+import {
+  BookingCancelDialogData,
+  BookingCancelDialogResult,
+  BookingDetail,
+} from '../../types/interfaces/booking';
 import { ApiErrorResponse } from '../../types/interfaces/common';
 import { GenericSnackbarConfig } from '../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { GenericSnackbarConfigData } from '../../types/models/common/generic-snackbar/generic-snackbar-config-data';
@@ -19,20 +19,8 @@ import { todayIsoDate } from '../../utils/iso-date';
 import { Dialog } from '../dialog';
 import { Snackbar } from '../snackbar';
 import { Booking } from './booking';
-
-/** The booking fields the lifecycle actions need. */
-export interface BookingActionTarget {
-  guid: string;
-  reference: string;
-  checkOutDate: string;
-}
-
-/**
- * Outcome of a lifecycle action: the updated booking, or `null` when it
- * failed (the booking may have changed elsewhere, so callers reload it).
- * Nothing is emitted when the user dismisses the confirmation.
- */
-export type BookingActionResult = BookingDetail | null;
+import { BookingActionTarget } from '../../types/interfaces/booking';
+import { BookingActionResult } from '../../types/interfaces/booking';
 
 /**
  * Booking lifecycle actions shared by the booking listing and details.

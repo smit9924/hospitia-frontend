@@ -1,8 +1,9 @@
-import { JPEG, MEDIA_MAX_FILE_SIZE_BYTES, PDF, PNG, WEBP } from '../data/media-options';
+import { JPEG, PDF, PNG, WEBP } from '../data/media-options';
 import { MediaCategory } from '../types/enums/media';
 import {
   checkMediaFile,
   detectMediaFileType,
+  MEDIA_MAX_FILE_SIZE_BYTES,
   mediaAcceptAttribute,
   mediaFileProblemMessage,
 } from './media-file';

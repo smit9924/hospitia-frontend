@@ -27,6 +27,8 @@ import { formatAddress } from '../../../utils/address';
 import { normalizeContactNumber } from '../../../utils/contact-number';
 import { getFlagIconName } from '../../../utils/flag-icon';
 import { ageOn, parseIsoDate, toIsoDate } from '../../../utils/iso-date';
+import { GuestDetailsDialogData } from '../../../types/interfaces/booking';
+import { GuestForm } from '../../../types/interfaces/booking';
 
 /** Limits shared with the backend (booking service `GuestDetail` model). */
 const NAME_MAX_LENGTH = 100;
@@ -46,48 +48,6 @@ const MAX_AGE_YEARS = 120;
 const DEFAULT_COUNTRY_ISO_CODE = 'IN';
 /** Secondary guests younger than this on the check-in date may skip the ID proof. */
 export const ID_PROOF_EXEMPT_UNDER_AGE_YEARS = 5;
-
-/** Data passed to the guest dialog. */
-export interface GuestDetailsDialogData {
-  /** The guest to edit; absent when adding a guest. */
-  guest?: BookingGuestInput;
-  /**
-   * The primary guest also needs a phone number and always an ID proof.
-   * Secondary guests need an ID proof unless they are under 5 on the check-in date.
-   */
-  isPrimary: boolean;
-  /** The booking's check-in date; the age for the ID proof rule is measured on it (today when null). */
-  checkInDate?: Date | null;
-  /**
-   * The primary guest's address, offered to secondary guests through
-   * "Address same as primary guest"; null when no primary guest is added yet.
-   */
-  primaryAddress?: AddressInput | null;
-}
-
-type AddressForm = FormGroup<{
-  addressLine1: FormControl<string>;
-  addressLine2: FormControl<string>;
-  landmark: FormControl<string>;
-  city: FormControl<string>;
-  state: FormControl<string>;
-  country: FormControl<string>;
-  postalCode: FormControl<string>;
-}>;
-
-type GuestForm = FormGroup<{
-  firstName: FormControl<string>;
-  lastName: FormControl<string>;
-  gender: FormControl<Gender | null>;
-  dateOfBirth: FormControl<Date | null>;
-  country: FormControl<CountryReference | null>;
-  phone: FormControl<string>;
-  email: FormControl<string>;
-  idProofType: FormControl<IdProofType | null>;
-  idProofNumber: FormControl<string>;
-  address: AddressForm;
-  addressSameAsPrimary: FormControl<boolean>;
-}>;
 
 /** Requires the ID proof type and number together (or neither). */
 function idProofPairValidator(group: AbstractControl): ValidationErrors | null {
