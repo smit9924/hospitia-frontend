@@ -1,6 +1,7 @@
 import { CurrencyUnitOption } from './currency-unit';
 import { PaginatedQuery, PaginatedResponse } from './pagination';
 import { OrganizationReference, RoomAmenityOption } from './room-amenity';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type RoomTypeSortBy = 'name' | 'capacity' | 'costPerNight' | 'createdAt' | 'updatedAt';
 
@@ -50,3 +51,12 @@ export interface RoomTypeOption {
 export type RoomTypeListQuery = PaginatedQuery<RoomTypeSortBy>;
 
 export type RoomTypeListResponse = PaginatedResponse<RoomTypeListItem>;
+
+export type RoomTypeForm = FormGroup<{
+  organization: FormControl<OrganizationReference | null>;
+  name: FormControl<string>;
+  description: FormControl<string>;
+  capacity: FormControl<number | null>;
+  costPerNight: FormControl<string>;
+  currencyUnitGuid: FormControl<string | null>;
+}>;

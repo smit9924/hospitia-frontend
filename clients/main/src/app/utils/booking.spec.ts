@@ -1,5 +1,6 @@
 import { Gender } from '../types/enums/booking';
-import { genderOptions, getGenderLabel } from './booking-options';
+import { genderOptions } from '../data/booking-options';
+import { getGenderLabel } from './booking';
 
 describe('booking options', () => {
   it('offers exactly Female, Male and Other as guest genders', () => {

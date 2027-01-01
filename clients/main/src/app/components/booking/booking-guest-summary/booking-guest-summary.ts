@@ -1,14 +1,15 @@
 import { Component, computed, input } from '@angular/core';
-import { getGenderLabel, getIdProofTypeLabel } from '../../../data/booking-options';
 import { BookingGuestInput } from '../../../types/interfaces/booking';
 import { formatAddress } from '../../../utils/address';
 import { formatContactNumber } from '../../../utils/contact-number';
 import { ageOn, todayIsoDate } from '../../../utils/iso-date';
+import { getGenderLabel, getIdProofTypeLabel } from '../../../utils/booking';
 
 /**
  * One guest of a booking as a compact card: name, gender, age, contact,
  * address and ID proof (shown as given: masked in listings, full in the details).
- * Row actions (e.g. Edit, Remove) are projected with `[guestActions]`.
+ * Row actions (e.g. Edit, Remove) are projected with `[guestActions]`, and
+ * photo / ID image controls (booking details) with `[guestMedia]`.
  */
 @Component({
   selector: 'app-booking-guest-summary',

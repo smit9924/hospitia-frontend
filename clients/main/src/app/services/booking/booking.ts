@@ -6,12 +6,14 @@ import {
   AvailableRoom,
   AvailableRoomsQuery,
   BookingCancelRequest,
+  BookingCheckInRequest,
   BookingCreateRequest,
   BookingDetail,
   BookingListQuery,
   BookingListResponse,
   BookingTodaySummary,
   BookingUpdateRequest,
+  GuestMediaReplaceRequest,
 } from '../../types/interfaces/booking';
 
 /** HTTP client for the booking service's booking endpoints. */
@@ -65,8 +67,14 @@ export class Booking {
     return this.http.put<BookingDetail>(apiRoutes.booking.update, payload);
   }
 
-  checkIn(guid: string): Observable<BookingDetail> {
-    return this.http.post<BookingDetail>(apiRoutes.booking.checkIn, { guid });
+  /** Checks the guests in with their uploaded photos and ID images. */
+  checkIn(request: BookingCheckInRequest): Observable<BookingDetail> {
+    return this.http.post<BookingDetail>(apiRoutes.booking.checkIn, request);
+  }
+
+  /** Replaces (or adds) a guest's photo, ID front or ID back while the booking is checked in. */
+  replaceGuestMedia(request: GuestMediaReplaceRequest): Observable<BookingDetail> {
+    return this.http.post<BookingDetail>(apiRoutes.booking.replaceGuestMedia, request);
   }
 
   checkOut(guid: string): Observable<BookingDetail> {

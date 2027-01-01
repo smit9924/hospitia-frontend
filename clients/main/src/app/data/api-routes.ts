@@ -87,9 +87,36 @@ export const apiRoutes = {
     update: `${apiBaseUrls.booking}/booking/update`,
     availableRooms: `${apiBaseUrls.booking}/booking/available-rooms`,
     checkIn: `${apiBaseUrls.booking}/booking/check-in`,
+    replaceGuestMedia: `${apiBaseUrls.booking}/booking/guest-media/replace`,
     checkOut: `${apiBaseUrls.booking}/booking/check-out`,
     cancel: `${apiBaseUrls.booking}/booking/cancel`,
     todaySummary: `${apiBaseUrls.booking}/booking/today-summary`,
+  },
+
+  // Media library: uploads and authorized file content (never a public URL).
+  media: {
+    upload: `${apiBaseUrls.booking}/media/upload`,
+    content: `${apiBaseUrls.booking}/media/content`,
+  },
+
+  // Permanent subdomains of organizations, and names the platform reserves.
+  domainName: {
+    checkAvailability: `${apiBaseUrls.booking}/domain-name/check-availability`,
+    list: `${apiBaseUrls.booking}/domain-name/list`,
+    reserved: `${apiBaseUrls.booking}/domain-name/reserved`,
+  },
+
+  // Organization websites (builder) and the public, unauthenticated site API.
+  website: {
+    root: `${apiBaseUrls.booking}/website`,
+    listAdmin: `${apiBaseUrls.booking}/website/list-for-admin`,
+    draft: `${apiBaseUrls.booking}/website/draft`,
+    publish: `${apiBaseUrls.booking}/website/publish`,
+    version: `${apiBaseUrls.booking}/website/version`,
+    restore: `${apiBaseUrls.booking}/website/version/restore`,
+    assetUpload: `${apiBaseUrls.booking}/website/asset/upload`,
+    liveData: `${apiBaseUrls.booking}/website/live-data`,
+    publicSite: `${apiBaseUrls.booking}/public/website`,
   },
 
   roomAmenity: {

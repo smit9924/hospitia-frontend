@@ -1,0 +1,92 @@
+<!-- Dialog: Camera capture -->
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content>
+  <div class="d-flex flex-column gap-16">
+    <!-- Section: Camera view -->
+    <div class="camera-frame position-relative w-100 rounded-12 overflow-hidden">
+      @if (state() === 'captured') {
+        <!-- IMAGE: Captured photo -->
+        <img class="camera-media w-100 h-100" alt="Captured photo" i18n-alt [src]="capturedUrl()" />
+      } @else {
+        <!-- VIDEO: Live camera -->
+        <video
+          #video
+          class="camera-media w-100 h-100"
+          aria-label="Live camera preview"
+          i18n-aria-label
+          autoplay
+          muted
+          playsinline
+          [class.camera-media--hidden]="state() !== 'live'"
+          [srcObject]="stream()"
+        ></video>
+      }
+
+      @if (state() === 'starting') {
+        <!-- STATE: Starting camera -->
+        <p
+          class="camera-overlay position-absolute d-flex align-center justify-center body-medium m-0 p-16 text-center"
+          role="status"
+          i18n
+        >
+          Starting the camera…
+        </p>
+      } @else if (state() === 'error') {
+        <!-- STATE: Camera error -->
+        <div
+          class="camera-overlay position-absolute d-flex flex-column align-center justify-center gap-16 p-24 text-center"
+        >
+          <mat-icon svgIcon="photoCamera" aria-hidden="true" />
+          <p class="body-medium m-0" role="alert">{{ errorMessage() }}</p>
+          @if (errorReason() === 'unavailable') {
+            <!-- BUTTON: Try camera again -->
+            <button matButton="outlined" type="button" i18n (click)="retry()">Try again</button>
+          }
+        </div>
+      }
+    </div>
+
+    <p class="body-small text-secondary m-0" aria-live="polite">
+      @switch (state()) {
+        @case ('live') {
+          <span i18n>Frame the photo, then capture it.</span>
+        }
+        @case ('captured') {
+          <span i18n>Check the photo. Retake it if it is blurred or cut off.</span>
+        }
+      }
+    </p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions class="wrap gap-8" align="end">
+  <!-- BUTTON: Cancel -->
+  <button matButton="outlined" class="button-quiet" type="button" i18n (click)="close()">
+    Cancel
+  </button>
+  @if (state() === 'live' && canSwitchCamera()) {
+    <!-- BUTTON: Switch camera -->
+    <button matButton="outlined" type="button" (click)="switchCamera()">
+      <mat-icon svgIcon="switchCamera" aria-hidden="true" />
+      <span i18n>Switch camera</span>
+    </button>
+  }
+  @if (state() === 'captured') {
+    <!-- BUTTON: Retake -->
+    <button matButton="outlined" type="button" (click)="retake()">
+      <mat-icon svgIcon="retake" aria-hidden="true" />
+      <span i18n>Retake</span>
+    </button>
+    <!-- BUTTON: Use photo -->
+    <button matButton="filled" type="button" cdkFocusInitial i18n (click)="usePhoto()">
+      Use photo
+    </button>
+  } @else {
+    <!-- BUTTON: Capture -->
+    <button matButton="filled" type="button" [disabled]="state() !== 'live'" (click)="capture()">
+      <mat-icon svgIcon="photoCamera" aria-hidden="true" />
+      <span i18n>Capture</span>
+    </button>
+  }
+</mat-dialog-actions>

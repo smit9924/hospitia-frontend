@@ -1,0 +1,38 @@
+<!-- Dialog: Website preview -->
+<h2 mat-dialog-title class="wb-break-word">{{ data.heading }}</h2>
+
+<mat-dialog-content>
+  <div class="d-flex flex-column gap-16">
+    <!-- TOGGLE: Preview width -->
+    <div class="d-flex">
+      <mat-button-toggle-group
+        aria-label="Preview width"
+        i18n-aria-label
+        hideSingleSelectionIndicator
+        [value]="device().id"
+        (change)="selectDevice($event.value)"
+      >
+        @for (option of devices; track option.id) {
+          <mat-button-toggle [value]="option.id" [aria-label]="option.label">
+            <mat-icon aria-hidden="true" [svgIcon]="option.icon" />
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+
+    <!-- Section: Preview viewport -->
+    <div class="preview-viewport rounded-8 overflow-auto d-flex justify-center">
+      <app-site-frame
+        class="preview-frame h-100"
+        [style.width]="frameWidth()"
+        [siteDocument]="siteDocument"
+        [frameTitle]="data.heading"
+      />
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- BUTTON: Close -->
+  <button matButton="filled" type="button" mat-dialog-close i18n>Close</button>
+</mat-dialog-actions>

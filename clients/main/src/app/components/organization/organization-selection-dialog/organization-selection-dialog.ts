@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { appConstants } from '../../../data/app-constants';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
@@ -7,8 +8,6 @@ import {
   OrganizationMembershipSummary,
   OrganizationSelectionDialogData,
 } from '../../../types/interfaces/organization';
-
-export const ORGANIZATION_SELECTION_DESCRIPTION_ID = 'organization-selection-description';
 
 /**
  * Blocking dialog asking an owner/manager with several organizations which one
@@ -28,7 +27,7 @@ export class OrganizationSelectionDialog {
     );
   private readonly authService = inject(Auth);
 
-  protected readonly descriptionId = ORGANIZATION_SELECTION_DESCRIPTION_ID;
+  protected readonly descriptionId = appConstants.elementIds.organizationSelectionDescription;
   protected readonly organizations =
     inject<OrganizationSelectionDialogData>(MAT_DIALOG_DATA).organizations;
   protected readonly selected = signal<OrganizationMembershipSummary | null>(null);

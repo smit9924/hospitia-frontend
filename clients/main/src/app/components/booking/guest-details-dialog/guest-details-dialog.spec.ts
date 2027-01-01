@@ -10,11 +10,11 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Observable, of, throwError } from 'rxjs';
 import { Gender, IdProofType } from '../../../types/enums/booking';
-import { BookingGuestInput } from '../../../types/interfaces/booking';
+import { BookingGuestInput, GuestDetailsDialogData } from '../../../types/interfaces/booking';
 import { AddressInput } from '../../../types/interfaces/common';
 import { CountryOption } from '../../../types/interfaces/country';
 import { Country } from '../../../services/country/country';
-import { GuestDetailsDialog, GuestDetailsDialogData } from './guest-details-dialog';
+import { GuestDetailsDialog } from './guest-details-dialog';
 
 const address: AddressInput = {
   addressLine1: '12 MG Road',

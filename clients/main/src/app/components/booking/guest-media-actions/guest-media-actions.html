@@ -1,0 +1,79 @@
+<!-- Section: Guest photo and ID images -->
+<div class="d-flex wrap align-center gap-8 mt-8">
+  @if (photo()) {
+    <!-- BUTTON: View photo -->
+    <button
+      matButton="outlined"
+      type="button"
+      [attr.aria-label]="viewPhotoLabel()"
+      (click)="viewPhoto()"
+    >
+      <mat-icon svgIcon="image" aria-hidden="true" />
+      <span i18n>View photo</span>
+    </button>
+  } @else {
+    <span class="body-small text-secondary" i18n>No photo</span>
+  }
+
+  @if (hasIdProof()) {
+    @if (idImages().length) {
+      <!-- BUTTON: View ID image -->
+      <button
+        matButton="outlined"
+        type="button"
+        [attr.aria-label]="viewIdLabel()"
+        (click)="viewIdImages()"
+      >
+        <mat-icon svgIcon="idCard" aria-hidden="true" />
+        <span i18n>View ID image</span>
+      </button>
+    } @else {
+      <span class="body-small text-secondary" i18n>No ID image</span>
+    }
+  }
+
+  @if (canReplace()) {
+    <!-- BUTTON: Replace photo or ID image -->
+    <button
+      matButton
+      type="button"
+      [attr.aria-label]="replaceLabel()"
+      [disabled]="isSaving()"
+      [matMenuTriggerFor]="replaceMenu"
+    >
+      <mat-icon svgIcon="retake" aria-hidden="true" />
+      @if (isSaving()) {
+        <span i18n>Saving…</span>
+      } @else {
+        <span i18n>Replace</span>
+      }
+    </button>
+    <mat-menu #replaceMenu="matMenu">
+      @for (option of replaceOptions(); track option.value) {
+        @if (canUseCamera) {
+          <!-- MENU ITEM: Take photo for a slot -->
+          <button mat-menu-item type="button" (click)="takePhoto(option)">
+            <mat-icon svgIcon="photoCamera" aria-hidden="true" />
+            <span i18n>Take photo: {{ option.label }}</span>
+          </button>
+        }
+        <!-- MENU ITEM: Upload file for a slot -->
+        <button mat-menu-item type="button" (click)="chooseFile(option)">
+          <mat-icon svgIcon="upload" aria-hidden="true" />
+          <span i18n>Upload file: {{ option.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  }
+
+  <!-- FILE INPUT: Replacement file (opened from the menu) -->
+  <input
+    #fileInput
+    class="visually-hidden"
+    type="file"
+    tabindex="-1"
+    [accept]="accept()"
+    [attr.aria-label]="fileInputLabel()"
+    (change)="onFileInput($event)"
+  />
+</div>

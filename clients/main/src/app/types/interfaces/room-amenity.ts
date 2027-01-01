@@ -1,4 +1,5 @@
 import { PaginatedQuery, PaginatedResponse } from './pagination';
+import { FormControl, FormGroup } from '@angular/forms';
 
 export type RoomAmenitySortBy = 'name' | 'createdAt' | 'updatedAt';
 
@@ -50,3 +51,22 @@ export interface RoomAmenityUpdateRequest {
 export type RoomAmenityListQuery = PaginatedQuery<RoomAmenitySortBy>;
 
 export type RoomAmenityListResponse = PaginatedResponse<RoomAmenityListItem>;
+
+export interface RoomAmenityDialogData {
+  /**
+   * Organization the new amenity belongs to, for admins creating it from a
+   * room type of that organization. Owners and managers leave it null: the
+   * amenity belongs to their active organization.
+   */
+  organization: OrganizationReference | null;
+}
+
+/** Whether an admin's new amenity is offered to everyone or to one organization. */
+export type AmenityAvailability = 'default' | 'organization';
+
+export type RoomAmenityFormGroup = FormGroup<{
+  name: FormControl<string>;
+  description: FormControl<string>;
+  availability: FormControl<AmenityAvailability>;
+  organization: FormControl<OrganizationReference | null>;
+}>;

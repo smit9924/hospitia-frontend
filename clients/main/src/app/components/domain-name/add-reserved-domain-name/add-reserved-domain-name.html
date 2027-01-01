@@ -1,0 +1,64 @@
+<div class="w-100">
+  <app-page-header [titleText]="titleText" [backButton]="true" />
+
+  <div class="page-container page-container--form">
+    <!-- Form: Reserved name -->
+    <mat-card class="form-card w-100">
+      <mat-card-header class="mb-16">
+        <mat-card-title>
+          <h2 class="heading-extra-small m-0" i18n>Reserved name</h2>
+        </mat-card-title>
+        <mat-card-subtitle class="body-medium text-secondary mt-8">
+          <span i18n
+            >Organizations can't choose a reserved name as their web address. Names already in use
+            can't be reserved.</span
+          >
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="mb-24">
+          <app-banner #formBanner>
+            <div ngProjectAs="banner-content">{{ bannerMessage }}</div>
+          </app-banner>
+        </div>
+
+        <form
+          class="d-flex flex-column gap-24"
+          [formGroup]="reservedNameForm"
+          (ngSubmit)="onSubmit()"
+        >
+          <!-- TEXT FIELD: Name -->
+          <mat-form-field subscriptSizing="dynamic" class="w-100">
+            <mat-label i18n>Name</mat-label>
+            <input
+              matInput
+              formControlName="name"
+              type="text"
+              autocapitalize="none"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. events"
+              i18n-placeholder
+              [maxlength]="maxLength"
+              (input)="lowercaseName()"
+            />
+            <mat-hint i18n>3–30 lowercase letters, digits or hyphens.</mat-hint>
+            @if (nameControl.hasError('required')) {
+              <mat-error i18n>Name is required</mat-error>
+            } @else if (nameControl.invalid) {
+              <mat-error>{{ invalidMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- BUTTON: Reserve name -->
+          <div class="form-actions">
+            <button matButton="filled" type="submit" [disabled]="isSubmitting()">
+              <span i18n>Reserve name</span>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

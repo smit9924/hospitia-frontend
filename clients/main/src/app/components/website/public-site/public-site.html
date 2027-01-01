@@ -1,0 +1,12 @@
+@if (isLoading()) {
+  <!-- STATUS: Loading website -->
+  <div class="d-flex align-center justify-center h-100" role="status" aria-live="polite">
+    <p class="body-large text-secondary" i18n>Loading…</p>
+  </div>
+} @else if (problem(); as currentProblem) {
+  <!-- PAGE: Website not found -->
+  <app-site-not-found [problem]="currentProblem" (retry)="load()" />
+} @else if (siteDocument(); as page) {
+  <!-- FRAME: Published website -->
+  <app-site-frame class="h-100" [siteDocument]="page" [frameTitle]="siteName()" />
+}

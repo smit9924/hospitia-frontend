@@ -1,0 +1,152 @@
+<!-- Section: Website editor (full screen) -->
+<div class="editor-page d-flex flex-column w-100">
+  <!-- TOOLBAR: Editor actions -->
+  <header
+    class="editor-toolbar d-flex align-center justify-space-between gap-16 wrap pl-16 pr-16 pt-8 pb-8"
+  >
+    <div class="d-flex align-center gap-8">
+      <!-- BUTTON: Back to website overview -->
+      <button
+        matIconButton
+        type="button"
+        i18n-aria-label
+        aria-label="Back to website"
+        i18n-matTooltip
+        matTooltip="Back to website"
+        (click)="goBack()"
+      >
+        <mat-icon svgIcon="arrowBack" aria-hidden="true" />
+      </button>
+      <div class="d-flex flex-column">
+        <h1 class="heading-tiny m-0" i18n>Website editor</h1>
+        @if (overview(); as site) {
+          <span class="body-small text-secondary wb-break-all">{{ site.websiteUrl }}</span>
+        }
+      </div>
+    </div>
+
+    @if (!isLoading() && !loadError()) {
+      <!-- STATUS: Save state -->
+      <span
+        class="body-small save-state"
+        role="status"
+        aria-live="polite"
+        [class.text-error]="saveState() === 'failed'"
+        [class.text-secondary]="saveState() !== 'failed'"
+        >{{ saveStateText() }}</span
+      >
+
+      <div class="d-flex align-center gap-8 wrap">
+        <!-- BUTTONS: Undo and redo -->
+        <button
+          matIconButton
+          type="button"
+          i18n-aria-label
+          aria-label="Undo"
+          i18n-matTooltip
+          matTooltip="Undo"
+          (click)="undo()"
+        >
+          <mat-icon svgIcon="undo" aria-hidden="true" />
+        </button>
+        <button
+          matIconButton
+          type="button"
+          i18n-aria-label
+          aria-label="Redo"
+          i18n-matTooltip
+          matTooltip="Redo"
+          (click)="redo()"
+        >
+          <mat-icon svgIcon="redo" aria-hidden="true" />
+        </button>
+
+        <!-- TOGGLE: Canvas width -->
+        <mat-button-toggle-group
+          i18n-aria-label
+          aria-label="Canvas width"
+          hideSingleSelectionIndicator
+          [value]="device()"
+          (change)="selectDevice($event.value)"
+        >
+          @for (option of devices; track option.id) {
+            <mat-button-toggle [value]="option.id" [aria-label]="option.label">
+              <mat-icon aria-hidden="true" [svgIcon]="option.icon" />
+            </mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+
+        <!-- BUTTON: Preview -->
+        <button matButton="outlined" type="button" (click)="preview()">
+          <mat-icon svgIcon="visibility" aria-hidden="true" />
+          <span i18n>Preview</span>
+        </button>
+        <!-- BUTTON: Save draft -->
+        <button
+          matButton="outlined"
+          type="button"
+          i18n-matTooltip
+          matTooltip="Ctrl+S / ⌘S"
+          [disabled]="saveState() === 'saving' || hasConflict()"
+          (click)="save()"
+        >
+          <span i18n>Save draft</span>
+        </button>
+        <!-- BUTTON: Publish -->
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="isPublishing() || saveState() === 'saving' || hasConflict()"
+          (click)="publish()"
+        >
+          <mat-icon svgIcon="publish" aria-hidden="true" />
+          <span i18n>Publish</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (hasConflict()) {
+    <!-- BANNER: Draft saved by someone else -->
+    <div
+      class="editor-notice editor-notice--error d-flex align-center justify-space-between gap-16 wrap pl-16 pr-16 pt-8 pb-8"
+      role="alert"
+    >
+      <span class="body-medium" i18n
+        >Someone else saved this draft after you opened it. Reload it to see their changes; your
+        unsaved changes will be lost.</span
+      >
+      <!-- BUTTON: Reload draft -->
+      <button matButton="filled" type="button" i18n (click)="reloadDraft()">Reload draft</button>
+    </div>
+  }
+
+  @if (isSmallScreen()) {
+    <!-- NOTICE: Small screen -->
+    <div class="editor-notice pl-16 pr-16 pt-8 pb-8" role="note">
+      <span class="body-small" i18n
+        >The editor works best on a larger screen, such as a laptop or tablet in landscape.</span
+      >
+    </div>
+  }
+
+  @if (isLoading()) {
+    <!-- STATE: Loading editor -->
+    <div class="d-flex align-center justify-center grow-1" role="status" aria-live="polite">
+      <p class="body-large text-secondary" i18n>Loading the editor…</p>
+    </div>
+  } @else if (loadError(); as error) {
+    <!-- STATE: Editor can't be opened -->
+    <div
+      class="d-flex flex-column align-center justify-center gap-16 grow-1 p-24 text-center"
+      role="alert"
+    >
+      <p class="body-large m-0">{{ error }}</p>
+      <!-- BUTTON: Back -->
+      <button matButton="outlined" type="button" i18n (click)="goBack()">Back to website</button>
+    </div>
+  }
+
+  <!-- CANVAS: GrapesJS editor -->
+  <div #canvasHost class="editor-canvas grow-1" [hidden]="isLoading() || !!loadError()"></div>
+</div>

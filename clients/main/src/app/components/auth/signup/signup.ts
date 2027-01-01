@@ -34,14 +34,7 @@ import { User } from '../../../services/user/user';
 import { environment } from '../../../../environments/environment';
 import { UserType } from '../../../types/enums/auth';
 import { UserSignup } from '../../../types/interfaces/users';
-
-type SignupForm = FormGroup<{
-  firstName: FormControl<string>;
-  lastName: FormControl<string>;
-  username: FormControl<string>;
-  email: FormControl<string>;
-  password: FormControl<string>;
-}>;
+import { SignupForm } from '../../../types/interfaces/auth';
 
 @Component({
   selector: 'app-signup',

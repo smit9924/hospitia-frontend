@@ -526,6 +526,18 @@ export const routes: Routes = [
           showFooter: true,
         },
       },
+      {
+        // Guided check-in: guest photos and ID images (lazy: camera and upload code load on demand).
+        path: 'check-in',
+        loadComponent: () =>
+          import('./components/booking/check-in/check-in').then((module) => module.CheckIn),
+        canActivate: [permissionGuard],
+        data: {
+          requiredPermission: [UserType.ADMIN, UserType.OWNER, UserType.MANAGER],
+          showNavbar: true,
+          showFooter: true,
+        },
+      },
     ],
   },
   {
@@ -577,6 +589,20 @@ export const routes: Routes = [
         },
       },
     ],
+  },
+  {
+    // Organization websites: overview, full-screen builder and the admin listing.
+    path: 'website',
+    loadChildren: () =>
+      import('./components/website/website.routes').then((module) => module.websiteRoutes),
+  },
+  {
+    // Organization subdomains and reserved names (admins only).
+    path: 'domain-name',
+    loadChildren: () =>
+      import('./components/domain-name/domain-name.routes').then(
+        (module) => module.domainNameRoutes,
+      ),
   },
   {
     path: 'error',

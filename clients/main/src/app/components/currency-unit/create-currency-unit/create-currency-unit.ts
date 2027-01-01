@@ -29,18 +29,12 @@ import { GenericSnackbarConfig } from '../../../types/models/common/generic-snac
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { Banner } from '../../common/banner/banner';
 import { PageHeader } from '../../common/page-header/page-header';
+import { CurrencyUnitForm } from '../../../types/interfaces/currency-unit';
 
 /** ISO 4217 alphabetic code: three letters (stored uppercase). */
 const CURRENCY_CODE_PATTERN = /^[A-Za-z]{3}$/;
 /** ISO 4217 numeric code: exactly three digits, leading zeros allowed. */
 const NUMERIC_CODE_PATTERN = /^[0-9]{3}$/;
-
-type CurrencyUnitForm = FormGroup<{
-  currencyCode: FormControl<string>;
-  numericCode: FormControl<string>;
-  currencyName: FormControl<string>;
-  minorUnit: FormControl<number | null>;
-}>;
 
 /**
  * Admin form to create a currency unit, or edit one when the route has a

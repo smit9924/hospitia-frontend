@@ -7,14 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { PageHeader } from '../../common/page-header/page-header';
-
-/** Example row for the listing table preview. */
-interface ExampleRoomType {
-  name: string;
-  capacity: number;
-  costPerNight: string;
-  isBookable: boolean;
-}
+import { ExampleRoomType } from '../../../types/interfaces/style-guide';
 
 /**
  * Style guide section showing the shared page patterns from styles/_page-patterns.scss and

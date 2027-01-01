@@ -1,0 +1,8 @@
+<!-- FRAME: Website page (sandboxed, no scripts) -->
+<iframe
+  class="site-frame w-100 h-100"
+  sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+  referrerpolicy="no-referrer"
+  [title]="frameTitle()"
+  [srcdoc]="trustedDocument()"
+></iframe>

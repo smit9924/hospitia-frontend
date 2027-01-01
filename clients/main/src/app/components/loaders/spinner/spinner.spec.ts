@@ -19,4 +19,10 @@ describe('Spinner', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('names the progress indicator for assistive technology', () => {
+    const indicator: HTMLElement = fixture.nativeElement.querySelector('[role="progressbar"]');
+
+    expect(indicator.getAttribute('aria-label')).toBe('Loading');
+  });
 });

@@ -2,6 +2,74 @@ import { FlagIconList } from './flag-icon-list';
 
 export const IconList = [
   {
+    name: 'undo',
+    src: 'assets/icons/undo.svg',
+  },
+  {
+    name: 'redo',
+    src: 'assets/icons/redo.svg',
+  },
+  {
+    name: 'language',
+    src: 'assets/icons/language.svg',
+  },
+  {
+    name: 'openInNew',
+    src: 'assets/icons/open-in-new.svg',
+  },
+  {
+    name: 'publish',
+    src: 'assets/icons/publish.svg',
+  },
+  {
+    name: 'dns',
+    src: 'assets/icons/dns.svg',
+  },
+  {
+    name: 'desktop',
+    src: 'assets/icons/desktop-windows.svg',
+  },
+  {
+    name: 'tablet',
+    src: 'assets/icons/tablet.svg',
+  },
+  {
+    name: 'smartphone',
+    src: 'assets/icons/smartphone.svg',
+  },
+  {
+    name: 'upload',
+    src: 'assets/icons/upload.svg',
+  },
+  {
+    name: 'download',
+    src: 'assets/icons/download.svg',
+  },
+  {
+    name: 'zoomIn',
+    src: 'assets/icons/zoom-in.svg',
+  },
+  {
+    name: 'zoomOut',
+    src: 'assets/icons/zoom-out.svg',
+  },
+  {
+    name: 'image',
+    src: 'assets/icons/image.svg',
+  },
+  {
+    name: 'document',
+    src: 'assets/icons/document.svg',
+  },
+  {
+    name: 'switchCamera',
+    src: 'assets/icons/switch-camera.svg',
+  },
+  {
+    name: 'retake',
+    src: 'assets/icons/retake.svg',
+  },
+  {
     name: 'visibility',
     src: 'assets/icons/visibility.svg',
   },

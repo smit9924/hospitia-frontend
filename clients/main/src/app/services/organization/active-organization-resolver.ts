@@ -1,11 +1,9 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { appConstants } from '../../data/app-constants';
 import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { EmptyError, finalize, firstValueFrom, Observable, retry, throwError, timer } from 'rxjs';
-import {
-  ORGANIZATION_SELECTION_DESCRIPTION_ID,
-  OrganizationSelectionDialog,
-} from '../../components/organization/organization-selection-dialog/organization-selection-dialog';
+import { OrganizationSelectionDialog } from '../../components/organization/organization-selection-dialog/organization-selection-dialog';
 import { appRoutes } from '../../data/app-routes';
 import { environment } from '../../../environments/environment';
 import { UserType } from '../../types/enums/auth';
@@ -183,7 +181,7 @@ export class ActiveOrganizationResolver {
       data: { organizations },
       disableClose: true,
       width: '480px',
-      ariaDescribedBy: ORGANIZATION_SELECTION_DESCRIPTION_ID,
+      ariaDescribedBy: appConstants.elementIds.organizationSelectionDescription,
       panelClass: 'full-screen-dialog-mobile',
     });
 

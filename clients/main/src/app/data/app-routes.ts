@@ -61,6 +61,7 @@ export const appRoutes = {
   bookingListing: '/booking/listing',
   createBooking: '/booking/create',
   bookingDetails: '/booking/details',
+  bookingCheckIn: '/booking/check-in',
   // *** End Organization ***
 
   // Currency units
@@ -72,6 +73,14 @@ export const appRoutes = {
   countryListing: '/country/listing',
   createCountry: '/country/create',
   // *** End Countries ***
+
+  // Organization websites and domain names
+  websiteOverview: '/website',
+  websiteEditor: '/website/editor',
+  websiteListingAdmin: '/website/listing/admin',
+  domainNameListing: '/domain-name/listing',
+  addReservedDomainName: '/domain-name/reserved/add',
+  // *** End Organization websites and domain names ***
 
   // Organization onboarding
   onboardingCreateOrganization: '/onboarding/create-organization',

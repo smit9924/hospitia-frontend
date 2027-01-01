@@ -9,43 +9,26 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import {
-  getRoomStatusOption,
-  RoomStatusOption,
-  roomStatusOptions,
-} from '../../../data/room-status-options';
 import { nameFloor } from '../../../pipes/floor-label/floor-label-pipe';
 import { Organization } from '../../../services/organization/organization';
 import { Room } from '../../../services/room/room';
 import { Snackbar } from '../../../services/snackbar';
 import { GenericSnackbarDuration, GenericSnackbarType } from '../../../types/enums/common';
 import { RoomStatus } from '../../../types/enums/room';
-import { RoomFloorOverviewItem } from '../../../types/interfaces/room';
+import {
+  RoomFloorOverviewItem,
+  RoomStatusDialogData,
+  RoomStatusOption,
+} from '../../../types/interfaces/room';
 import { RoomTypeOption } from '../../../types/interfaces/room-type';
 import { GenericSnackbarConfig } from '../../../types/models/common/generic-snackbar/generic-snackbar-config';
 import { GenericSnackbarConfigData } from '../../../types/models/common/generic-snackbar/generic-snackbar-config-data';
 import { todayIsoDate } from '../../../utils/iso-date';
-import { RoomStatusDialog, RoomStatusDialogData } from '../room-status-dialog/room-status-dialog';
-
-/** One building floor of the chart with its (filtered) rooms. */
-interface RoomFloorRow {
-  floor: number;
-  label: string;
-  rooms: RoomFloorOverviewItem[];
-  availableCount: number;
-  /** True for the first basement row below above-ground rows (draws the ground line). */
-  startsBelowGround: boolean;
-}
-
-/** Count tile for one status (or the total). */
-interface RoomStatusCount {
-  label: string;
-  icon: string;
-  count: number;
-  /** Share of the shown rooms, 0-100, rounded. */
-  percent: number;
-  statusClass: string;
-}
+import { RoomStatusDialog } from '../room-status-dialog/room-status-dialog';
+import { getRoomStatusOption } from '../../../utils/room';
+import { roomStatusOptions } from '../../../data/room-options';
+import { RoomFloorRow } from '../../../types/interfaces/room';
+import { RoomStatusCount } from '../../../types/interfaces/room';
 
 /** Rooms holding a guest booking today (see `RoomFloorOverviewItem.occupancy`). */
 const OCCUPIED_LABEL = $localize`Occupied`;

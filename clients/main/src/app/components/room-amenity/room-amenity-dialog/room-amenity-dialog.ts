@@ -1,16 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { OrganizationReference, RoomAmenityListItem } from '../../../types/interfaces/room-amenity';
+import { RoomAmenityListItem } from '../../../types/interfaces/room-amenity';
 import { RoomAmenityForm } from '../room-amenity-form/room-amenity-form';
-
-export interface RoomAmenityDialogData {
-  /**
-   * Organization the new amenity belongs to, for admins creating it from a
-   * room type of that organization. Owners and managers leave it null: the
-   * amenity belongs to their active organization.
-   */
-  organization: OrganizationReference | null;
-}
+import { RoomAmenityDialogData } from '../../../types/interfaces/room-amenity';
 
 /**
  * Dialog to create a room amenity without leaving the current form (e.g.

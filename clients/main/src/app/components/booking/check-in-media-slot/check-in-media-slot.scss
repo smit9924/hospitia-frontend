@@ -1,0 +1,25 @@
+.media-slot {
+  border: 1px solid var(--app-color-border-subtle);
+}
+
+// Square thumbnail; images are cropped to fill it.
+.media-slot-thumbnail {
+  width: 72px;
+  height: 72px;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.media-slot-text {
+  min-width: 160px;
+}
+
+.media-slot-status-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--mat-sys-primary);
+}

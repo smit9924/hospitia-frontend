@@ -66,9 +66,11 @@
         >
           <div class="d-flex wrap align-center justify-space-between gap-8">
             <h2 id="stay-heading" class="heading-extra-small m-0" i18n>Stay</h2>
-            <span class="body-small font-weight-medium status-chip" [class]="statusOption()?.chipClass">{{
-              statusOption()?.label
-            }}</span>
+            <span
+              class="body-small font-weight-medium status-chip"
+              [class]="statusOption()?.chipClass"
+              >{{ statusOption()?.label }}</span
+            >
           </div>
           <dl class="booking-facts m-0">
             @if (isAdmin()) {
@@ -139,10 +141,30 @@
         >
           <h2 id="guests-heading" class="heading-extra-small m-0" i18n>Guests</h2>
           @if (current.primaryGuest; as primary) {
-            <app-booking-guest-summary [guest]="primary" [isPrimary]="true" />
+            <app-booking-guest-summary [guest]="primary" [isPrimary]="true">
+              @if (showsGuestMedia()) {
+                <app-guest-media-actions
+                  guestMedia
+                  [booking]="current"
+                  [guest]="primary"
+                  [canReplace]="canReplaceGuestMedia()"
+                  (bookingChange)="booking.set($event)"
+                />
+              }
+            </app-booking-guest-summary>
           }
           @for (guest of current.secondaryGuests; track guest.guid) {
-            <app-booking-guest-summary [guest]="guest" />
+            <app-booking-guest-summary [guest]="guest">
+              @if (showsGuestMedia()) {
+                <app-guest-media-actions
+                  guestMedia
+                  [booking]="current"
+                  [guest]="guest"
+                  [canReplace]="canReplaceGuestMedia()"
+                  (bookingChange)="booking.set($event)"
+                />
+              }
+            </app-booking-guest-summary>
           }
         </section>
 

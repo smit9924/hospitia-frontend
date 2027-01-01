@@ -13,22 +13,24 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { appRoutes } from '../../../data/app-routes';
-import {
-  bookingStatusOptions,
-  BookingStatusOption,
-  getBookingStatusOption,
-} from '../../../data/booking-options';
+import { bookingStatusOptions } from '../../../data/booking-options';
 import { FloorLabelPipe } from '../../../pipes/floor-label/floor-label-pipe';
 import { Booking } from '../../../services/booking/booking';
-import { BookingActionResult, BookingActions } from '../../../services/booking/booking-actions';
+import { BookingActions } from '../../../services/booking/booking-actions';
 import { Profile } from '../../../services/profile';
 import { UserType } from '../../../types/enums/auth';
 import { BookingAction, BookingStatus } from '../../../types/enums/booking';
-import { BookingListItem, BookingSortBy } from '../../../types/interfaces/booking';
+import {
+  BookingActionResult,
+  BookingListItem,
+  BookingSortBy,
+  BookingStatusOption,
+} from '../../../types/interfaces/booking';
 import { formatContactNumber } from '../../../utils/contact-number';
 import { parseIsoDate, toIsoDate } from '../../../utils/iso-date';
 import { PageHeader } from '../../common/page-header/page-header';
 import { Searchbar } from '../../common/searchbar/searchbar';
+import { getBookingStatusOption } from '../../../utils/booking';
 
 const DEFAULT_SORT_BY: BookingSortBy = 'checkInDate';
 const BOOKING_STATUSES = new Set<string>(Object.values(BookingStatus));
@@ -163,7 +165,7 @@ export class BookingListing implements OnInit {
   }
 
   protected checkIn(booking: BookingListItem): void {
-    this.reloadAfter(this.bookingActions.checkIn(booking));
+    this.bookingActions.openCheckIn(booking);
   }
 
   protected checkOut(booking: BookingListItem): void {

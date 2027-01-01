@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 
 import { CreateOrganization } from './create-organization';
 import { OrganizationType } from '../../../services/organization/organization-type';
+import { DomainName } from '../../../services/domain-name/domain-name';
 
 describe('CreateOrganization postal code', () => {
   let fixture: ComponentFixture<CreateOrganization>;
@@ -112,5 +113,104 @@ describe('CreateOrganization with a malformed guid', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.textContent).toContain('Organization not found');
     expect(element.querySelector('form')).toBeNull();
+  });
+});
+
+describe('CreateOrganization web address', () => {
+  const domainNameService = { checkAvailability: vi.fn() };
+
+  const render = async (query: Record<string, string> = {}) => {
+    await TestBed.configureTestingModule({
+      imports: [CreateOrganization],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { data: {}, queryParamMap: convertToParamMap(query) } },
+        },
+        { provide: OrganizationType, useValue: { list: () => of({ items: [] }) } },
+        { provide: DomainName, useValue: domainNameService },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CreateOrganization);
+    await fixture.whenStable();
+    return { fixture, element: fixture.nativeElement as HTMLElement };
+  };
+  const type = async (
+    fixture: ComponentFixture<CreateOrganization>,
+    element: HTMLElement,
+    name: string,
+    value: string,
+  ) => {
+    const input = element.querySelector<HTMLInputElement>(`input[formControlName="${name}"]`)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+  const subdomain = (fixture: ComponentFixture<CreateOrganization>) =>
+    fixture.componentInstance['organizationForm'].controls.subdomain;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    domainNameService.checkAvailability.mockReturnValue(of(null));
+  });
+
+  it('suggests the address from the name until the user types their own', async () => {
+    const { fixture, element } = await render();
+    await type(fixture, element, 'name', 'Sunrise Guest House');
+    expect(subdomain(fixture).value).toBe('sunrise-guest-house');
+
+    await type(fixture, element, 'subdomain', 'Sunrise-Pune');
+    expect(subdomain(fixture).value).toBe('sunrise-pune');
+
+    await type(fixture, element, 'name', 'Sunrise Guest House Pune');
+    expect(subdomain(fixture).value).toBe('sunrise-pune');
+  });
+
+  it('sends the address on create', async () => {
+    const { fixture, element } = await render();
+    await type(fixture, element, 'name', 'Sunrise Guest House');
+
+    expect(fixture.componentInstance['buildOwnerPayload']().subdomain).toBe('sunrise-guest-house');
+    expect(element.querySelector('#subdomain-suffix')?.textContent).toBe('.main-client.localhost');
+  });
+
+  it('shows the saved address read-only when editing', async () => {
+    const { fixture } = await render({ guid: 'org-1' });
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.urlWithParams.includes('org-1'))
+      .flush({
+        guid: 'org-1',
+        name: 'Sunrise',
+        description: null,
+        isActive: true,
+        organizationType: { guid: 't', name: 'Guest House' },
+        address: {
+          guid: 'a',
+          addressLine1: 'x',
+          addressLine2: null,
+          landmark: null,
+          city: 'Pune',
+          state: 'MH',
+          country: 'India',
+          postalCode: 411001,
+        },
+        owner: null,
+        subdomain: 'sunrise',
+        websiteUrl: 'http://sunrise.main-client.localhost',
+        createdBy: null,
+        updatedBy: null,
+        createdAt: '',
+        updatedAt: '',
+      });
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('input[formControlName="subdomain"]')).toBeNull();
+    expect(element.textContent).toContain('sunrise.main-client.localhost');
+    expect(element.querySelector('a[href="http://sunrise.main-client.localhost"]')).not.toBeNull();
+    expect(fixture.componentInstance['buildOwnerPayload']().subdomain).toBeUndefined();
   });
 });

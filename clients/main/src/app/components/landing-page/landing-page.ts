@@ -9,30 +9,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { appRoutes } from '../../data/app-routes';
-
-interface RoomType {
-  id: number;
-  name: string;
-  price: number;
-  description: string;
-  capacity: number;
-  amenities: string[];
-  image: string;
-}
-
-interface Amenity {
-  icon: string;
-  name: string;
-  description: string;
-}
-
-interface Testimonial {
-  name: string;
-  role: string;
-  content: string;
-  rating: number;
-  image: string;
-}
+import { LandingPageRoomType } from '../../types/interfaces/landing-page';
+import { LandingPageAmenity } from '../../types/interfaces/landing-page';
+import { LandingPageTestimonial } from '../../types/interfaces/landing-page';
 
 @Component({
   selector: 'app-landing-page',
@@ -53,7 +32,7 @@ export class LandingPage {
   private router = inject(Router);
   appRoutes = appRoutes;
 
-  roomTypes: RoomType[] = [
+  roomTypes: LandingPageRoomType[] = [
     {
       id: 1,
       name: 'Standard Room',
@@ -83,7 +62,7 @@ export class LandingPage {
     },
   ];
 
-  amenities: Amenity[] = [
+  amenities: LandingPageAmenity[] = [
     {
       icon: 'wifi',
       name: 'Free WiFi',
@@ -116,7 +95,7 @@ export class LandingPage {
     },
   ];
 
-  testimonials: Testimonial[] = [
+  testimonials: LandingPageTestimonial[] = [
     {
       name: 'Raj Kumar',
       role: 'Business Traveler',

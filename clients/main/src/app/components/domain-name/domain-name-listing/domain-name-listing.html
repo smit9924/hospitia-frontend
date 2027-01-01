@@ -1,0 +1,195 @@
+<div class="w-100">
+  <app-page-header [titleText]="titleText" />
+
+  <div class="page-container">
+    <!-- Section: Domain name filters -->
+    <section class="listing-card rounded-12 p-16 w-100">
+      <div class="d-flex wrap align-center justify-space-between gap-16">
+        <div class="d-flex wrap align-center gap-16">
+          <!-- SEARCH: Domain names -->
+          <app-searchbar
+            class="listing-searchbar max-w-100"
+            i18n-placeholder
+            placeholder="Search names or organizations"
+            [compact]="true"
+            (searchChanged)="onSearch($event)"
+          />
+
+          <!-- TOGGLE: Reserved / assigned filter -->
+          <mat-button-toggle-group
+            i18n-aria-label
+            aria-label="Show names"
+            hideSingleSelectionIndicator
+            [value]="nameFilter()"
+            (change)="onFilterChange($event)"
+          >
+            <mat-button-toggle value="all" i18n>All</mat-button-toggle>
+            <mat-button-toggle value="reserved" i18n>Reserved</mat-button-toggle>
+            <mat-button-toggle value="assigned" i18n>Assigned</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+
+        <!-- BUTTON: Add reserved name -->
+        <button
+          class="listing-create-button shrink-0"
+          matButton="filled"
+          type="button"
+          (click)="addReservedName()"
+        >
+          <span i18n>Add reserved name</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="listing-card rounded-12 p-16 d-flex flex-column gap-16 w-100">
+      <!-- Section: Domain name results -->
+      @if (isInitialLoad()) {
+        <div
+          class="d-flex flex-column align-center justify-center gap-8 p-24 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <p class="heading-extra-small m-0" i18n>Loading...</p>
+        </div>
+      } @else if (!hasDomainNames()) {
+        <div
+          class="d-flex flex-column align-center justify-center gap-8 p-24 text-center"
+          role="status"
+        >
+          <mat-icon
+            class="empty-state-icon"
+            aria-hidden="true"
+            [svgIcon]="isFiltered() ? 'search' : 'dns'"
+          />
+          @if (isFiltered()) {
+            <p class="heading-extra-small m-0" i18n>No domain names found</p>
+            <p class="body-medium text-secondary m-0" i18n>
+              Try a different search term or filter.
+            </p>
+          } @else {
+            <p class="heading-extra-small m-0" i18n>No domain names yet</p>
+            <p class="body-medium text-secondary m-0" i18n>
+              Names appear here when organizations choose a web address or you reserve one.
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="listing-table-frame rounded-8 overflow-hidden">
+          <div class="listing-table-scroll w-100 overflow-x-auto">
+            <table
+              class="listing-table w-100"
+              mat-table
+              matSort
+              matSortActive="name"
+              matSortDirection="asc"
+              matSortDisableClear
+              [dataSource]="domainNames()"
+              (matSortChange)="onSortChange($event)"
+            >
+              <!-- TABLE COLUMN: Name -->
+              <ng-container matColumnDef="name">
+                <th
+                  *matHeaderCellDef
+                  class="listing-col listing-col-name font-weight-semi-bold"
+                  mat-header-cell
+                  mat-sort-header
+                  i18n
+                >
+                  Name
+                </th>
+                <td
+                  *matCellDef="let domainName"
+                  class="listing-col listing-col-name font-weight-semi-bold"
+                  mat-cell
+                  data-label="Name"
+                  i18n-data-label
+                >
+                  <span class="wb-break-all">{{ domainName.name }}</span>
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Status -->
+              <ng-container matColumnDef="status">
+                <th *matHeaderCellDef class="listing-col listing-col-status" mat-header-cell i18n>
+                  Status
+                </th>
+                <td
+                  *matCellDef="let domainName"
+                  class="listing-col listing-col-status"
+                  mat-cell
+                  data-label="Status"
+                  i18n-data-label
+                >
+                  @if (domainName.isReserved) {
+                    <span
+                      class="body-small font-weight-medium status-chip status-chip--inactive"
+                      i18n
+                      >Reserved</span
+                    >
+                  } @else {
+                    <span class="body-small font-weight-medium status-chip status-chip--active" i18n
+                      >Assigned</span
+                    >
+                  }
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Organization -->
+              <ng-container matColumnDef="organization">
+                <th *matHeaderCellDef class="listing-col listing-col-name" mat-header-cell i18n>
+                  Organization
+                </th>
+                <td
+                  *matCellDef="let domainName"
+                  class="listing-col listing-col-name"
+                  mat-cell
+                  data-label="Organization"
+                  i18n-data-label
+                >
+                  <span class="clamp-1">{{ domainName.organization?.name ?? '-' }}</span>
+                </td>
+              </ng-container>
+
+              <!-- TABLE COLUMN: Actions -->
+              <ng-container matColumnDef="actions">
+                <th *matHeaderCellDef class="listing-col listing-col-actions" mat-header-cell i18n>
+                  Actions
+                </th>
+                <td *matCellDef="let domainName" class="listing-col listing-col-actions" mat-cell>
+                  @if (domainName.isReserved) {
+                    <!-- BUTTON: Remove reservation -->
+                    <button
+                      matIconButton
+                      type="button"
+                      [attr.aria-label]="removeLabel(domainName)"
+                      (click)="removeReservedName(domainName)"
+                    >
+                      <mat-icon svgIcon="delete" aria-hidden="true" />
+                    </button>
+                  }
+                </td>
+              </ng-container>
+
+              <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+              <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="d-flex justify-flex-end">
+          <mat-paginator
+            class="listing-paginator max-w-100"
+            aria-label="Domain name list paginator"
+            i18n-aria-label
+            [length]="totalCount()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizeOptions"
+            [showFirstLastButtons]="false"
+            (page)="onPageChange($event)"
+          />
+        </div>
+      }
+    </section>
+  </div>
+</div>

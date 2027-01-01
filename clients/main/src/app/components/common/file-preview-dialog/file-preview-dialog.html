@@ -1,0 +1,166 @@
+<!-- Dialog: File preview -->
+<h2 mat-dialog-title class="wb-break-word">{{ source().fileName }}</h2>
+
+<mat-dialog-content>
+  <div class="d-flex flex-column gap-16">
+    <!-- Section: Preview toolbar -->
+    <div class="d-flex wrap align-center justify-space-between gap-8">
+      @if (data.sources.length > 1) {
+        <!-- TOGGLE: Which file -->
+        <mat-button-toggle-group
+          aria-label="File to preview"
+          i18n-aria-label
+          [value]="index()"
+          (change)="select($event.value)"
+        >
+          @for (file of data.sources; track $index) {
+            <mat-button-toggle [value]="$index">{{
+              file.label ?? file.fileName
+            }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      } @else {
+        <span></span>
+      }
+
+      @if (!isLoading() && !hasError() && kind() !== 'unsupported') {
+        <!-- Section: Zoom -->
+        <div class="d-flex align-center gap-4" role="group" aria-label="Zoom" i18n-aria-label>
+          <!-- BUTTON: Zoom out -->
+          <button
+            matIconButton
+            type="button"
+            aria-label="Zoom out"
+            i18n-aria-label
+            [disabled]="!canZoomOut()"
+            (click)="zoomOut()"
+          >
+            <mat-icon svgIcon="zoomOut" aria-hidden="true" />
+          </button>
+          <!-- BUTTON: Reset zoom -->
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="resetZoomLabel()"
+            (click)="resetZoom()"
+          >
+            {{ zoomPercent() }}%
+          </button>
+          <!-- BUTTON: Zoom in -->
+          <button
+            matIconButton
+            type="button"
+            aria-label="Zoom in"
+            i18n-aria-label
+            [disabled]="!canZoomIn()"
+            (click)="zoomIn()"
+          >
+            <mat-icon svgIcon="zoomIn" aria-hidden="true" />
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Section: Preview -->
+    <div
+      class="preview-viewport position-relative w-100 rounded-12 overflow-auto"
+      tabindex="0"
+      aria-label="Preview"
+      i18n-aria-label
+    >
+      @if (isLoading()) {
+        <!-- STATE: Loading file -->
+        <p class="d-flex align-center justify-center h-100 body-medium m-0 p-24" role="status" i18n>
+          Loading…
+        </p>
+      } @else if (hasError()) {
+        <!-- STATE: File error -->
+        <div class="d-flex flex-column align-center justify-center gap-16 h-100 p-24 text-center">
+          <p class="body-medium m-0" role="alert" i18n>The file couldn't be loaded.</p>
+          <!-- BUTTON: Retry -->
+          <button matButton="outlined" type="button" i18n (click)="retry()">Retry</button>
+        </div>
+      } @else {
+        @switch (kind()) {
+          @case ('image') {
+            <!-- IMAGE: Previewed image -->
+            <img
+              class="preview-image"
+              [src]="objectUrl()"
+              [alt]="source().fileName"
+              [style.width.%]="zoom() * 100"
+            />
+          }
+          @case ('pdf') {
+            <!-- CANVAS: Previewed PDF page -->
+            <canvas
+              #pdfCanvas
+              class="preview-pdf-page"
+              role="img"
+              [attr.aria-label]="pdfPageLabel()"
+            ></canvas>
+          }
+          @default {
+            <!-- STATE: Preview not available -->
+            <div
+              class="d-flex flex-column align-center justify-center gap-8 h-100 p-24 text-center"
+            >
+              <mat-icon svgIcon="document" aria-hidden="true" />
+              <p class="body-medium m-0" i18n>
+                Preview not available. Download the file to open it.
+              </p>
+            </div>
+          }
+        }
+      }
+    </div>
+
+    @if (kind() === 'pdf' && pageCount() > 1 && !isLoading() && !hasError()) {
+      <!-- Section: PDF pages -->
+      <div
+        class="d-flex align-center justify-center gap-8"
+        role="group"
+        aria-label="Pages"
+        i18n-aria-label
+      >
+        <!-- BUTTON: Previous page -->
+        <button
+          matIconButton
+          type="button"
+          aria-label="Previous page"
+          i18n-aria-label
+          [disabled]="pageNumber() <= 1"
+          (click)="previousPage()"
+        >
+          <mat-icon svgIcon="chevronLeft" aria-hidden="true" />
+        </button>
+        <span class="body-medium" aria-live="polite" i18n
+          >Page {{ pageNumber() }} of {{ pageCount() }}</span
+        >
+        <!-- BUTTON: Next page -->
+        <button
+          matIconButton
+          type="button"
+          aria-label="Next page"
+          i18n-aria-label
+          [disabled]="pageNumber() >= pageCount()"
+          (click)="nextPage()"
+        >
+          <mat-icon svgIcon="chevronRight" aria-hidden="true" />
+        </button>
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- BUTTON: Close -->
+  <button matButton="outlined" class="button-quiet" type="button" mat-dialog-close i18n>
+    Close
+  </button>
+  <!-- BUTTON: Download -->
+  <button matButton="filled" type="button" [disabled]="!objectUrl()" (click)="download()">
+    <mat-icon svgIcon="download" aria-hidden="true" />
+    <span i18n>Download</span>
+  </button>
+</mat-dialog-actions>
